@@ -1,0 +1,27 @@
+# Dipendenze e build
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.wrangler/
+
+# Ambiente e segreti
+.env
+.env.*
+
+# DATI PERSONALI: non devono mai entrare nel repository.
+# Il JSON con i dati veri va tenuto fuori da questa cartella.
+dati*.json
+*.private.json
+*.local.json
+*.export.json
+private/
+import/
+backup/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.log
