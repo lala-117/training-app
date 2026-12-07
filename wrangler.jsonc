@@ -4,5 +4,7 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Necessario per le anteprime dei branch (PR) su Cloudflare; può restare vuoto.
+  "previews": {}
 }
