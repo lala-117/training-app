@@ -4,6 +4,7 @@ PWA per tracciare allenamenti di weightlifting e CrossFit e analizzarne i progre
 Interfaccia in italiano, funziona offline, dati salvati sul dispositivo.
 
 - Specifica e decisioni: [`docs/SPEC.md`](docs/SPEC.md)
+- Formato per importare i dati: [`docs/IMPORT.md`](docs/IMPORT.md)
 - Calcoli (formule documentate e testate): [`src/domain/`](src/domain)
 
 ## Sviluppo
