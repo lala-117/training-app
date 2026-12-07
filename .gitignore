@@ -13,6 +13,7 @@ coverage/
 # DATI PERSONALI: non devono mai entrare nel repository.
 # Il JSON con i dati veri va tenuto fuori da questa cartella.
 dati*.json
+data*.json
 *.private.json
 *.local.json
 *.export.json
