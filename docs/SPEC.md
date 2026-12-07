@@ -1,7 +1,7 @@
 # SPEC — App di tracking allenamento (weightlifting + CrossFit)
 
 > Documento di specifica. Le decisioni prese durante lo sviluppo sono registrate nella sezione
-> **"Decisioni"** in fondo. Stato attuale: **Fase 0 completata.**
+> **"Decisioni"** in fondo. Stato attuale: **Fase 1 in revisione** (PR `feat/fase-1`).
 
 ## Come lavorare
 Prima di scrivere codice, leggi tutto questo documento e proponimi:
@@ -154,11 +154,16 @@ Le **note compaiono come icona** sui punti dei grafici, così si capisce subito 
 | 2026-12-07 | Testi dell'utente (note, tag, nomi) sempre trattati come testo: niente `dangerouslySetInnerHTML`; escape testato per tooltip/etichette dei grafici | Confermato |
 | 2026-12-07 | Carico acuto/cronico: acuto = settimana corrente; cronico = media delle 4 settimane **precedenti** (versione "disaccoppiata"); settimane senza sedute contano 0 | Confermato |
 | 2026-12-07 | Volume load: contano le ripetizioni riuscite quando l'esito è registrato; i complessi contribuiscono al volume di ogni esercizio componente | Confermato |
+| 2026-12-07 | **Massimale attuale** = massimale su 1 ripetizione con la data più recente (a parità di data il più alto); con soli massimali su più ripetizioni si stima l'1RM con RTS a RPE 10 (indicato come "≈") | Proposto in Fase 1 |
+| 2026-12-07 | Fine seduta: se un'alzata riuscita supera il miglior massimale di sempre, l'app propone di salvarla come nuovo massimale ("testato"); gli obiettivi in kg si segnano raggiunti in automatico con la data del massimale | Proposto in Fase 1 |
+| 2026-12-07 | Import: gli elementi senza id ricevono un id calcolato dal contenuto (hash), così reimportare lo stesso file non crea doppioni; i nomi italiani più comuni vengono convertiti nei nomi inglesi; serie solo in % → kg dal massimale valido a quella data. Formato in `docs/IMPORT.md` | Confermato |
+| 2026-12-07 | Grafici: niente doppio asse; volume in kg e numero di alzate in due grafici separati; palette validata per daltonismo e contrasto (blu `#338ced`, arancio `#e76624`); ogni grafico ha la tabella dei dati | Confermato |
+| 2026-12-07 | Sedute importate senza durata: non entrano nel carico interno (`durationUnknown`) | Confermato |
 
 ## Piano a fasi
 
 - **Fase 0 — Fondamenta** ✅ scheletro PWA installabile e offline, database locale, calcoli base testati (e1RM, % ↔ kg, volume, carico interno, acuto/cronico), CI, deploy Cloudflare.
-- **Fase 1 — MVP weightlifting + import**: onboarding (massimali, peso, obiettivi), inserimento rapido della seduta (complessi, riuscite/fallite, RPE o "kg in più", sRPE, note e tag), grafici 3 e 13, importa/esporta dati.
+- **Fase 1 — MVP weightlifting + import** 🔍 in revisione: profilo (massimali con date approssimative, peso, obiettivi con barra e raggiungimento automatico, impostazioni), inserimento rapido della seduta (kg ↔ %, complessi, riuscite/fallite, RPE o "kg in più", ripeti serie, recupero e velocità facoltativi; alla fine sRPE, orari, tag, note, nuovi massimali), storico modificabile, grafici 3 e 13 con rapporto acuto/cronico, importa/esporta dati.
 - **Fase 2 — CrossFit**: WOD, scaling, punteggio, benchmark, grafico 8, obiettivi raggiunti automaticamente.
 - **Fase 3 — Analisi e RPE** (chiude l'MVP): grafici 1 e 2, calibrazione RPE e scheda "Il tuo RPE", note come icone sui grafici.
 - **Fase 4 — Skill e altri grafici**; **Fase 5 — Avanzato** (potenza, bike erg, radar, sessione di calibrazione); poi coach, gruppi, VBT, questionario mattutino.

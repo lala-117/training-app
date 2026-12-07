@@ -1,0 +1,49 @@
+{
+  "format": "training-app",
+  "version": 1,
+  "exercises": [{ "name": "zercher squat", "category": "squat" }],
+  "maxes": [
+    { "exercise": "snatch", "kg": 60, "reps": 1, "date": "2025-03", "confidence": "memory" },
+    { "exercise": "Strappo", "kg": 62, "date": "2026-10-10", "source": "tested" },
+    { "exercise": "back squat", "kg": 90, "reps": 3, "date": "2026" },
+    { "exercise": "clean and jerk", "kg": 75, "date": "2026-09-01", "source": "competition" }
+  ],
+  "bodyWeights": [{ "date": "2026-11-01", "kg": 61.5 }],
+  "goals": [
+    { "kind": "kg", "exercise": "snatch", "label": "Snatch 70 kg", "target": 70, "deadline": "2027-06-30" },
+    { "kind": "kg", "exercise": "clean & jerk", "label": "C&J 75", "target": 75 }
+  ],
+  "sessions": [
+    {
+      "date": "2026-11-20", "start": "18:30", "durationMin": 90, "sessionRpe": 7,
+      "notes": "Gambe pesanti <b>test</b>", "tags": ["dormito male"],
+      "lifts": [
+        { "exercise": "snatch", "sets": [
+          { "percent": 70, "reps": 2, "sets": 3, "rpe": 7 },
+          { "kg": 55, "reps": 1, "kgMore": 2 },
+          { "kg": 58, "reps": 1, "successfulReps": 0 }
+        ] },
+        { "complex": [{ "exercise": "snatch pull", "reps": 1 }, { "exercise": "snatch", "reps": 1 }, { "exercise": "ohs", "reps": 1 }],
+          "sets": [{ "kg": 50, "reps": 1, "sets": 2 }] },
+        { "exercise": "zercher squat", "sets": [{ "kg": 60, "reps": 5 }] }
+      ]
+    },
+    {
+      "date": "2026-11-22", "sessionRpe": 9,
+      "wod": {
+        "title": "Fran", "benchmark": "Fran", "format": "for_time", "timeCapMin": 10,
+        "movements": [
+          { "exercise": "thruster", "reps": 45, "kg": 30 },
+          { "exercise": "pull-up", "reps": 45, "scaling": { "band": "green", "rx": false } }
+        ],
+        "score": { "type": "time", "time": "6:12" },
+        "rx": false
+      }
+    }
+  ],
+  "skills": [
+    { "track": "Bar muscle-up", "step": "strict pull-up", "unlockedAt": "2026-05" },
+    { "track": "Rope", "step": "legless", "unlockedAt": "2026-08-01" }
+  ],
+  "skillLogs": [{ "track": "Bar muscle-up", "step": "butterfly", "date": "2026-11-10", "band": "red" }]
+}
