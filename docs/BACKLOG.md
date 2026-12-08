@@ -23,13 +23,13 @@ chiarendo se i kg si riferiscono a un solo manubrio o al totale.
   per ogni esercizio.
 - Import/export: campi `implement` e `implementCount` facoltativi (default bilanciere).
 
-### 2. Colori: nero, viola, bianco, fucsia 📝 ❓
+### 2. Colori: nero, viola, bianco, fucsia 📝
 **Proposta:** sfondo nero, testo bianco, **viola** come colore principale (pulsanti, selezioni,
 scheda attiva), **fucsia** come secondo colore (evidenze, nuovi massimali, seconda serie nei grafici).
 Colori dei grafici verificati per contrasto e daltonismo prima di adottarli.
 
-**Domanda:** riuscita/fallita restano verde/rosso (si capiscono al volo) o le facciamo
-viola/fucsia?
+**Deciso (2026-12-08):** tutto viola e fucsia, anche riuscita/fallita (riuscita = viola,
+fallita = fucsia). Restano sempre le icone ✓ / ✗, così l'esito non dipende solo dal colore.
 
 ### 3. Squat snatch e squat clean distinti da snatch e clean 📝
 **Richiesta:** poter scegliere "squat snatch" e "squat clean" (anche abbreviato "sc").
@@ -56,7 +56,7 @@ viola/fucsia?
 - Poi, insieme ai WOD (Fase 2 o successiva): timer per EMOM, Tabata, AMRAP, intervalli,
   con segnale sonoro e vibrazione.
 
-### 6. Grafici solo per gli esercizi "benchmark" 📝 ❓
+### 6. Grafici solo per gli esercizi "benchmark" 📝
 **Richiesta:** i grafici attuali non piacciono. Mostrarli solo per gli esercizi di riferimento:
 front squat, back squat, alzate olimpiche, stacco (deadlift), pull-up ecc.
 
@@ -66,11 +66,12 @@ front squat, back squat, alzate olimpiche, stacco (deadlift), pull-up ecc.
   overhead squat, deadlift, strict press, push press, pull-up; modificabile da Profilo.
 - La scheda Grafici mostra solo questi esercizi.
 
-**Domanda:** cosa vuoi vedere per ciascuno? Per esempio:
-- a) **carico massimo** sollevato ogni settimana/seduta, con i massimali segnati;
-- b) **massimale stimato (e1RM)** nel tempo (previsto in Fase 3);
-- c) **volume** (quello di adesso);
-- d) altro.
+**Deciso (2026-12-08):** il grafico principale è il **massimale stimato (e1RM) nel tempo**
+per ogni esercizio di riferimento (anticipato dalla Fase 3): un punto per seduta (la stima
+migliore del giorno), media mobile per togliere il rumore, massimali reali segnati con la
+data. Per ora e1RM "grezzo"; la correzione con la calibrazione personale dell'RPE arriva in Fase 3.
+Gli altri grafici sono da decidere più avanti (idee: carico massimo per seduta, curva
+carico-RPE, distribuzione delle intensità, rapporti tra alzate tipo snatch/clean).
 
 ### 7. Cercare un esercizio e vedere lo storico 📝
 **Richiesta:** cercare un esercizio e vedere quanto carico e quante serie × ripetizioni
