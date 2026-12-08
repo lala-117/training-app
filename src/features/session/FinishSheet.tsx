@@ -9,6 +9,7 @@ import { newMaxCandidates } from '../../domain/maxes'
 import { formatKg, isoFromLocal, localDate, localTime } from '../../lib/dates'
 import { Button, Chip, Label, Sheet, TextArea, TextInput } from '../../ui/components'
 import { deleteSession, finishSession } from './actions'
+import { isBarbell } from './setFormat'
 
 /** Scala CR-10 di Foster per il session-RPE. */
 const SRPE_LABEL: Record<number, string> = {
@@ -41,7 +42,7 @@ export function FinishSheet({
   const [notes, setNotes] = useState(session.notes)
 
   const candidates = useMemo(() => newMaxCandidates(
-    sets.filter((s) => s.exerciseId).map((s) => ({
+    sets.filter((s) => s.exerciseId && isBarbell(s)).map((s) => ({
       exerciseId: s.exerciseId!, kg: s.kg, reps: s.reps, successfulReps: okBySet.get(s.id)?.ok ?? s.reps,
     })),
     maxes,

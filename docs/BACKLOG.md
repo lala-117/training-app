@@ -8,7 +8,7 @@ Stato: 📝 da fare · ❓ serve una risposta · ✅ fatto
 
 ## 2026-12-08
 
-### 1. Attrezzo e carico: 1 manubrio, 2 manubri, bilanciere, kettlebell 📝
+### 1. Attrezzo e carico: 1 manubrio, 2 manubri, bilanciere, kettlebell ✅
 **Richiesta:** scegliere l'attrezzo (1 DB, 2 DB, BB, 1 KB, 2 KB) e indicare il carico,
 chiarendo se i kg si riferiscono a un solo manubrio o al totale.
 
@@ -23,7 +23,7 @@ chiarendo se i kg si riferiscono a un solo manubrio o al totale.
   per ogni esercizio.
 - Import/export: campi `implement` e `implementCount` facoltativi (default bilanciere).
 
-### 2. Colori: nero, viola, bianco, fucsia 📝
+### 2. Colori: nero, viola, bianco, fucsia ✅
 **Proposta:** sfondo nero, testo bianco, **viola** come colore principale (pulsanti, selezioni,
 scheda attiva), **fucsia** come secondo colore (evidenze, nuovi massimali, seconda serie nei grafici).
 Colori dei grafici verificati per contrasto e daltonismo prima di adottarli.
@@ -31,7 +31,13 @@ Colori dei grafici verificati per contrasto e daltonismo prima di adottarli.
 **Deciso (2026-12-08):** tutto viola e fucsia, anche riuscita/fallita (riuscita = viola,
 fallita = fucsia). Restano sempre le icone ✓ / ✗, così l'esito non dipende solo dal colore.
 
-### 3. Squat snatch e squat clean distinti da snatch e clean 📝
+**Codici scelti (2026-12-08):** principale `#8400ff`, secondo `#b700ff`. Sono lo sfondo dei
+pulsanti (testo bianco, contrasto 6,1 e 4,7); per testo e icone sul nero si usano tinte più
+chiare degli stessi colori. Nei grafici: `#8400ff` e `#cf5cff` (tinta di `#b700ff`), coppia
+verificata per contrasto e daltonismo. Tutti i colori stanno in `src/index.css` (`@theme`) ed
+`EChart.tsx` (`CHART`).
+
+### 3. Squat snatch e squat clean distinti da snatch e clean ✅
 **Richiesta:** poter scegliere "squat snatch" e "squat clean" (anche abbreviato "sc").
 "Snatch" e "clean" senza altro = **ricezione libera** (squat o power, come viene).
 
@@ -43,7 +49,7 @@ fallita = fucsia). Restano sempre le icone ✓ / ✗, così l'esito non dipende 
   (indicato con "rif. snatch").
 - I dati già importati come "snatch" restano "snatch" (ricezione libera).
 
-### 4. Riordinare le serie 📝
+### 4. Riordinare le serie ✅
 **Problema:** una serie cancellata per sbaglio e rifatta finisce in fondo.
 
 **Proposta:**
@@ -56,7 +62,7 @@ fallita = fucsia). Restano sempre le icone ✓ / ✗, così l'esito non dipende 
 - Poi, insieme ai WOD (Fase 2 o successiva): timer per EMOM, Tabata, AMRAP, intervalli,
   con segnale sonoro e vibrazione.
 
-### 6. Grafici solo per gli esercizi "benchmark" 📝
+### 6. Grafici solo per gli esercizi "benchmark" ✅
 **Richiesta:** i grafici attuali non piacciono. Mostrarli solo per gli esercizi di riferimento:
 front squat, back squat, alzate olimpiche, stacco (deadlift), pull-up ecc.
 
@@ -75,7 +81,7 @@ alzate) e **tonnellaggio** (kg totali).
 Gli altri grafici sono da decidere più avanti (idee: carico massimo per seduta, curva
 carico-RPE, distribuzione delle intensità, rapporti tra alzate tipo snatch/clean).
 
-### 7. Cercare un esercizio e vedere lo storico 📝
+### 7. Cercare un esercizio e vedere lo storico ✅
 **Richiesta:** cercare un esercizio e vedere quanto carico e quante serie × ripetizioni
 si erano fatte.
 
@@ -85,3 +91,10 @@ compare, dalla più recente, con le serie in forma compatta, per esempio
 e il miglior carico recente.
 Lo stesso storico si apre toccando il nome dell'esercizio durante la seduta, così puoi
 controllare cosa hai fatto l'ultima volta mentre ti alleni.
+
+### 8. Sezione "Info" ✅
+**Richiesta:** una parte che spieghi sigle e calcoli (sRPE, e1RM ecc.).
+
+**Fatto:** pulsante **Info** in alto in ogni scheda, con voci espandibili: RPE e RIR, e1RM,
+tabella RTS, massimale attuale, snatch / squat snatch, percentuali, attrezzo, volume e
+tonnellaggio, sRPE e carico, carico acuto/cronico, obiettivi, dove sono i dati.

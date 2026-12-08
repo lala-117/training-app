@@ -1,7 +1,7 @@
 import { db } from '../../db/db'
 import { refreshGoals } from '../../db/actions'
 import { newBase, nowIso, softDelete } from '../../db/repo'
-import type { KgMore, Session, SessionType, SetEntry } from '../../db/types'
+import type { Implement, KgMore, Session, SessionType, SetEntry } from '../../db/types'
 
 export async function startSession(type: SessionType): Promise<string> {
   const s: Session = { ...newBase(), workoutId: null, type, startedAt: nowIso(), endedAt: null, sessionRpe: null, notes: '', tags: [] }
@@ -16,7 +16,10 @@ export async function activeSession(): Promise<Session | undefined> {
 export interface NewSet {
   exerciseId?: string
   complexId?: string
+  /** kg per singolo attrezzo (per 2 manubri: il peso di uno). */
   kg: number
+  implement?: Implement
+  implementCount?: 1 | 2
   percentInput?: number
   reps: number
   successfulReps: number
@@ -47,6 +50,26 @@ export async function deleteSet(setId: string): Promise<void> {
   await db.transaction('rw', db.setEntries, db.attempts, async () => {
     await softDelete(db.setEntries, setId)
     for (const a of await db.attempts.where('setId').equals(setId).toArray()) await softDelete(db.attempts, a.id)
+  })
+}
+
+/** Annulla una cancellazione: ripristina la serie e i suoi tentativi. */
+export async function restoreSet(setId: string): Promise<void> {
+  await db.transaction('rw', db.setEntries, db.attempts, async () => {
+    const updatedAt = nowIso()
+    await db.setEntries.update(setId, { deletedAt: null, updatedAt })
+    for (const a of await db.attempts.where('setId').equals(setId).toArray()) await db.attempts.update(a.id, { deletedAt: null, updatedAt })
+  })
+}
+
+/** Scambia la posizione di due serie (riordino). */
+export async function swapSets(aId: string, bId: string): Promise<void> {
+  await db.transaction('rw', db.setEntries, async () => {
+    const [a, b] = await Promise.all([db.setEntries.get(aId), db.setEntries.get(bId)])
+    if (!a || !b) return
+    const updatedAt = nowIso()
+    await db.setEntries.update(a.id, { order: b.order, updatedAt })
+    await db.setEntries.update(b.id, { order: a.order, updatedAt })
   })
 }
 

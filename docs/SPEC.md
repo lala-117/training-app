@@ -157,8 +157,14 @@ Le **note compaiono come icona** sui punti dei grafici, così si capisce subito 
 | 2026-12-07 | **Massimale attuale** = massimale su 1 ripetizione con la data più recente (a parità di data il più alto); con soli massimali su più ripetizioni si stima l'1RM con RTS a RPE 10 (indicato come "≈") | Proposto in Fase 1 |
 | 2026-12-07 | Fine seduta: se un'alzata riuscita supera il miglior massimale di sempre, l'app propone di salvarla come nuovo massimale ("testato"); gli obiettivi in kg si segnano raggiunti in automatico con la data del massimale | Proposto in Fase 1 |
 | 2026-12-07 | Import: gli elementi senza id ricevono un id calcolato dal contenuto (hash), così reimportare lo stesso file non crea doppioni; i nomi italiani più comuni vengono convertiti nei nomi inglesi; serie solo in % → kg dal massimale valido a quella data. Formato in `docs/IMPORT.md` | Confermato |
-| 2026-12-07 | Grafici: niente doppio asse; volume in kg e numero di alzate in due grafici separati; palette validata per daltonismo e contrasto (blu `#338ced`, arancio `#e76624`); ogni grafico ha la tabella dei dati | Confermato |
+| 2026-12-07 | Grafici: niente doppio asse; palette validata per daltonismo e contrasto; ogni grafico ha la tabella dei dati | Confermato |
 | 2026-12-07 | Sedute importate senza durata: non entrano nel carico interno (`durationUnknown`) | Confermato |
+| 2026-12-08 | Tema: nero, bianco, principale `#8400ff`, secondo `#b700ff` (grafici `#8400ff` / `#cf5cff`); riuscita = viola, fallita = fucsia, sempre con ✓ / ✗. Colori centralizzati in `src/index.css` | Confermato |
+| 2026-12-08 | Attrezzo della serie: bilanciere (default), 1/2 manubri, 1/2 kettlebell; kg **per singolo attrezzo**; volume = kg × attrezzi × rip; % ed e1RM solo col bilanciere; le serie con manubri/kettlebell non propongono nuovi massimali | Confermato |
+| 2026-12-08 | `snatch` / `clean` = ricezione libera; `squat snatch` / `squat clean` esercizi distinti (alias ss, sc) che, senza massimale proprio, usano quello di snatch / clean ("rif. snatch") | Confermato |
+| 2026-12-08 | Grafici solo per gli esercizi di riferimento (lista modificabile nel Profilo): e1RM nel tempo (migliore stima per seduta, media mobile sulle ultime 3, massimali reali segnati), volume settimanale con scelta serie × ripetizioni / tonnellaggio, carico settimanale sRPE | Confermato |
+| 2026-12-08 | Seduta: "Annulla" dopo l'eliminazione di una serie, modalità "Riordina" con frecce ↑↓, storico dell'esercizio consultabile; ricerca per esercizio nello Storico | Confermato |
+| 2026-12-08 | Sezione **Info** con la spiegazione di sigle e calcoli | Confermato |
 
 ## Piano a fasi
 

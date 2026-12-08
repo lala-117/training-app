@@ -1,16 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { db } from '../../db/db'
-import { useComplexes, useCurrentMaxes, useExerciseMap, useSettings } from '../../db/hooks'
+import { useComplexes, useExerciseMap, useReferenceMaxes, useSettings } from '../../db/hooks'
 import type { Complex, Exercise, KgMore, SetEntry } from '../../db/types'
 import { KG_MORE_OPTIONS } from '../../domain/e1rm'
 import type { CurrentMax } from '../../domain/maxes'
 import { kgFromPercent, percentFromKg } from '../../domain/percent'
 import { formatKg } from '../../lib/dates'
 import { Button, Chip, Label, NumberInput, Stepper } from '../../ui/components'
-import { addSet, deleteSet, type NewSet } from './actions'
+import { ExerciseHistorySheet } from '../history/ExerciseHistory'
+import { addSet, deleteSet, restoreSet, swapSets, type NewSet } from './actions'
 import { ExercisePicker, type Pick } from './ExercisePicker'
 import { FinishSheet } from './FinishSheet'
+import { formatSetKg, IMPLEMENT_CHOICES, isBarbell, type ImplementChoice } from './setFormat'
 import { successfulRepsBySet } from './summary'
 
 const TYPE_LABEL = { weightlifting: 'Weightlifting', crossfit: 'CrossFit', other: 'Altro' } as const
@@ -43,7 +45,7 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
     [sessionId],
   ) ?? []
   const attempts = useLiveQuery(
-    async () => (sets.length ? db.attempts.where('setId').anyOf(sets.map((s) => s.id)).toArray() : []),
+    async () => (sets.length ? (await db.attempts.where('setId').anyOf(sets.map((s) => s.id)).toArray()).filter((a) => !a.deletedAt) : []),
     [sets],
   ) ?? []
   const exMap = useExerciseMap()
@@ -52,7 +54,15 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
   const [active, setActive] = useState<number | null>(null) // null = ultimo blocco
   const [picking, setPicking] = useState(false)
   const [finishing, setFinishing] = useState(false)
+  const [undo, setUndo] = useState<{ setId: string; text: string } | null>(null)
+  const [historyFor, setHistoryFor] = useState<string | null>(null)
   const elapsed = useElapsed(session?.startedAt, session?.endedAt)
+
+  useEffect(() => {
+    if (!undo) return
+    const t = setTimeout(() => setUndo(null), 7000)
+    return () => clearTimeout(t)
+  }, [undo])
 
   // Blocchi = serie consecutive dello stesso esercizio/complesso, più un eventuale
   // blocco appena scelto e ancora vuoto. Lo stesso esercizio ripreso più tardi forma un blocco nuovo.
@@ -72,6 +82,11 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
 
   if (!session) return null
   const isEditing = Boolean(session.endedAt)
+
+  async function onDelete(set: SetEntry) {
+    await deleteSet(set.id)
+    setUndo({ setId: set.id, text: `Serie eliminata (${formatSetKg(set)} × ${set.reps})` })
+  }
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
@@ -104,10 +119,23 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
             complexes={complexes}
             active={i === activeIndex}
             onActivate={() => setActive(i)}
+            onDelete={onDelete}
+            onHistory={setHistoryFor}
           />
         ))}
         <Button className="w-full" onClick={() => setPicking(true)}>+ Esercizio</Button>
       </main>
+
+      {undo && (
+        <div role="status" className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 px-4">
+          <div className="flex flex-1 items-center gap-3 rounded-xl bg-zinc-800 p-3 text-sm shadow-lg">
+            <span className="flex-1">{undo.text}</span>
+            <Button variant="ghost" className="min-h-9 px-3 font-semibold text-accent-300" onClick={() => { restoreSet(undo.setId); setUndo(null) }}>
+              Annulla
+            </Button>
+          </div>
+        </div>
+      )}
 
       <ExercisePicker
         open={picking}
@@ -118,6 +146,7 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
           setActive(null)
         }}
       />
+      <ExerciseHistorySheet exerciseId={historyFor} onClose={() => setHistoryFor(null)} />
       {finishing && (
         <FinishSheet session={session} sets={sets} okBySet={okBySet} onClose={() => setFinishing(false)} onSaved={onClose} />
       )}
@@ -126,7 +155,7 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
 }
 
 function Block({
-  sessionId, pick, sets, okBySet, exMap, complexes, active, onActivate,
+  sessionId, pick, sets, okBySet, exMap, complexes, active, onActivate, onDelete, onHistory,
 }: {
   sessionId: string
   pick: Pick
@@ -136,55 +165,82 @@ function Block({
   complexes: Complex[]
   active: boolean
   onActivate: () => void
+  onDelete: (s: SetEntry) => void
+  onHistory: (exerciseId: string) => void
 }) {
-  const current = useCurrentMaxes()
+  const refMax = useReferenceMaxes()
+  const [reordering, setReordering] = useState(false)
   const complex = pick.kind === 'complex' ? complexes.find((c) => c.id === pick.id) : undefined
   const refId = complex ? complex.referenceExerciseId : pick.id
   const ref = exMap.get(refId)
   const name = complex ? complex.name : ref?.name ?? '…'
-  const max = current(refId)
+  const max = refMax(refId)
+  const inheritedFrom = max && max.fromExerciseId !== refId ? exMap.get(max.fromExerciseId)?.name : undefined
   const isOlympic = complex ? complex.components.some((c) => exMap.get(c.exerciseId)?.isOlympic) : Boolean(ref?.isOlympic)
 
   return (
     <section className={`rounded-2xl p-3 ${active ? 'bg-zinc-900 ring-1 ring-accent-500/50' : 'bg-zinc-900/60'}`}>
-      <button type="button" className="flex w-full items-baseline justify-between text-left" onClick={onActivate}>
-        <span className="font-semibold">{name}</span>
-        <span className="text-xs text-zinc-400">
-          {max ? `${complex ? `${ref?.name} ` : ''}max ${max.estimated ? '≈' : ''}${formatKg(max.kg)}` : 'nessun massimale'}
-        </span>
-      </button>
+      <div className="flex items-start gap-1">
+        <button type="button" className="flex-1 text-left" onClick={onActivate}>
+          <div className="font-semibold">{name}</div>
+          <div className="text-xs text-zinc-400">
+            {max
+              ? `${complex ? `${ref?.name} ` : ''}max ${max.estimated ? '≈' : ''}${formatKg(max.kg)}${inheritedFrom ? ` (rif. ${inheritedFrom})` : ''}`
+              : 'nessun massimale'}
+          </div>
+        </button>
+        {sets.length > 1 && (
+          <Button variant="ghost" className={`min-h-9 px-2 text-xs ${reordering ? 'text-accent-300' : 'text-zinc-400'}`} onClick={() => setReordering(!reordering)}>
+            {reordering ? 'Fatto' : 'Riordina'}
+          </Button>
+        )}
+        <Button variant="ghost" className="min-h-9 px-2 text-xs text-zinc-400" onClick={() => onHistory(refId)}>Storico</Button>
+      </div>
       {sets.length > 0 && (
         <ol className="mt-2 space-y-1">
           {sets.map((s, i) => (
-            <SetRow key={s.id} n={i + 1} set={s} ok={okBySet.get(s.id)} max={max} sessionId={sessionId} />
+            <SetRow
+              key={s.id}
+              n={i + 1}
+              set={s}
+              ok={okBySet.get(s.id)}
+              max={max}
+              sessionId={sessionId}
+              reordering={reordering}
+              {...(i > 0 ? { prevId: sets[i - 1]!.id } : {})}
+              {...(i < sets.length - 1 ? { nextId: sets[i + 1]!.id } : {})}
+              onDelete={() => onDelete(s)}
+            />
           ))}
         </ol>
       )}
-      {active && (
+      {active && !reordering && (
         <SetEditor
           key={`${pick.kind}:${pick.id}`}
           sessionId={sessionId}
           pick={pick}
-          refId={refId}
           isOlympic={isOlympic}
           max={max}
-          lastInBlock={sets[sets.length - 1]}
+          {...(sets.length ? { lastInBlock: sets[sets.length - 1]! } : {})}
         />
       )}
     </section>
   )
 }
 
-function SetRow({ n, set, ok, max, sessionId }: {
+function SetRow({ n, set, ok, max, sessionId, reordering, prevId, nextId, onDelete }: {
   n: number; set: SetEntry; ok?: { ok: number; total: number }; max: CurrentMax | null; sessionId: string
+  reordering: boolean; prevId?: string; nextId?: string; onDelete: () => void
 }) {
-  const pct = max ? percentFromKg(set.kg, max.kg) : null
+  const pct = max && isBarbell(set) ? percentFromKg(set.kg, max.kg) : null
   const success = ok?.ok ?? set.reps
   const failed = success < set.reps
   async function repeat() {
     await addSet(sessionId, {
       ...(set.exerciseId ? { exerciseId: set.exerciseId } : {}),
       ...(set.complexId ? { complexId: set.complexId } : {}),
+      ...(set.implement ? { implement: set.implement } : {}),
+      ...(set.implementCount ? { implementCount: set.implementCount } : {}),
       kg: set.kg, reps: set.reps, successfulReps: set.reps,
       ...(set.percentInput !== undefined ? { percentInput: set.percentInput } : {}),
     })
@@ -193,7 +249,7 @@ function SetRow({ n, set, ok, max, sessionId }: {
     <li className="flex items-center gap-2 text-sm">
       <span className="w-5 text-zinc-500">{n}</span>
       <span className="flex-1 tabular-nums">
-        <b>{formatKg(set.kg)}</b>
+        <b>{formatSetKg(set)}</b>
         {pct !== null && <span className="text-zinc-400"> · {String(pct).replace('.', ',')}%</span>}
         <span> · {set.reps} rip</span>
         {set.rpe !== undefined && <span className="text-zinc-400"> · RPE {String(set.rpe).replace('.', ',')}</span>}
@@ -202,8 +258,17 @@ function SetRow({ n, set, ok, max, sessionId }: {
       <span className={failed ? 'text-accent2-400' : 'text-accent-400'} aria-label={failed ? `${success} su ${set.reps} riuscite` : 'riuscita'}>
         {failed ? `✗ ${success}/${set.reps}` : '✓'}
       </span>
-      <Button variant="ghost" className="min-h-9 px-2 text-zinc-400" aria-label="Ripeti serie" onClick={repeat}>⟳</Button>
-      <Button variant="ghost" className="min-h-9 px-2 text-zinc-500" aria-label="Elimina serie" onClick={() => deleteSet(set.id)}>✕</Button>
+      {reordering ? (
+        <>
+          <Button variant="ghost" className="min-h-9 px-2 text-zinc-300" aria-label="Sposta su" disabled={!prevId} onClick={() => prevId && swapSets(set.id, prevId)}>↑</Button>
+          <Button variant="ghost" className="min-h-9 px-2 text-zinc-300" aria-label="Sposta giù" disabled={!nextId} onClick={() => nextId && swapSets(set.id, nextId)}>↓</Button>
+        </>
+      ) : (
+        <>
+          <Button variant="ghost" className="min-h-9 px-2 text-zinc-400" aria-label="Ripeti serie" onClick={repeat}>⟳</Button>
+          <Button variant="ghost" className="min-h-9 px-2 text-zinc-500" aria-label="Elimina serie" onClick={onDelete}>✕</Button>
+        </>
+      )}
     </li>
   )
 }
@@ -219,7 +284,7 @@ function useLastSet(pick: Pick) {
 }
 
 function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
-  sessionId: string; pick: Pick; refId: string; isOlympic: boolean; max: CurrentMax | null; lastInBlock?: SetEntry
+  sessionId: string; pick: Pick; isOlympic: boolean; max: CurrentMax | null; lastInBlock?: SetEntry
 }) {
   const settings = useSettings()
   const lastEver = useLastSet(pick)
@@ -234,13 +299,19 @@ function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
   const [restSec, setRestSec] = useState<number | null>(null)
   const [velocity, setVelocity] = useState<number | null>(null)
   const [initialized, setInitialized] = useState(false)
+  const [impl, setImpl] = useState<ImplementChoice>({ implement: 'barbell', count: 1 })
+  const barbell = impl.implement === 'barbell'
 
   // Precompila: ultima serie del blocco, altrimenti ultima serie di sempre per questo esercizio.
   useEffect(() => {
     if (initialized || lastEver === undefined) return
     const src = lastInBlock ?? lastEver
     if (src) {
-      setKg(src.kg)
+      // Ricorda l'attrezzo usato l'ultima volta per questo esercizio.
+      const choice: ImplementChoice = { implement: src.implement ?? 'barbell', count: src.implementCount ?? 1 }
+      setImpl(choice)
+      setKgState(src.kg)
+      setPct(choice.implement === 'barbell' && max ? percentFromKg(src.kg, max.kg) : null)
       setReps(src.reps)
     }
     setInitialized(true)
@@ -254,7 +325,12 @@ function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
   function setKg(v: number | null) {
     setKgState(v)
     setPctTyped(false)
-    setPct(v !== null && max ? percentFromKg(v, max.kg) : null)
+    setPct(v !== null && max && barbell ? percentFromKg(v, max.kg) : null)
+  }
+  function chooseImpl(c: ImplementChoice) {
+    setImpl(c)
+    setPctTyped(false)
+    setPct(c.implement === 'barbell' && kg !== null && max ? percentFromKg(kg, max.kg) : null)
   }
   function onPct(v: number | null) {
     setPct(v)
@@ -267,7 +343,8 @@ function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
     const input: NewSet = {
       ...(pick.kind === 'exercise' ? { exerciseId: pick.id } : { complexId: pick.id }),
       kg, reps, successfulReps,
-      ...(pctTyped && pct !== null ? { percentInput: pct } : {}),
+      ...(barbell ? {} : { implement: impl.implement, implementCount: impl.count }),
+      ...(barbell && pctTyped && pct !== null ? { percentInput: pct } : {}),
       ...(rpe !== null ? { rpe } : {}),
       ...(kgMore !== null ? { kgMore } : {}),
       ...(restSec !== null ? { restSec } : {}),
@@ -284,15 +361,29 @@ function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
 
   return (
     <div className="mt-3 space-y-3 border-t border-zinc-700/60 pt-3">
+      <div className="grid grid-cols-5 gap-1" role="group" aria-label="Attrezzo">
+        {IMPLEMENT_CHOICES.map((c) => (
+          <Chip
+            key={c.label}
+            selected={impl.implement === c.implement && (c.implement === 'barbell' || impl.count === c.count)}
+            onClick={() => chooseImpl(c)}
+            className="px-0 text-xs"
+          >
+            {c.label}
+          </Chip>
+        ))}
+      </div>
       <div className="flex items-end gap-2">
         <div className="flex-1">
-          <Label>Kg</Label>
+          <Label>{barbell ? 'Kg' : impl.count === 2 ? `Kg per ${impl.implement === 'dumbbell' ? 'manubrio' : 'kettlebell'}` : 'Kg'}</Label>
           <NumberInput value={kg} onChange={setKg} className="text-lg font-semibold" aria-label="Kg" />
         </div>
-        <div className="w-20">
-          <Label>%</Label>
-          <NumberInput value={pct} onChange={onPct} placeholder={max ? '%' : '—'} aria-label="Percentuale del massimale" />
-        </div>
+        {barbell && (
+          <div className="w-20">
+            <Label>%</Label>
+            <NumberInput value={pct} onChange={onPct} placeholder={max ? '%' : '—'} aria-label="Percentuale del massimale" />
+          </div>
+        )}
         <div>
           <Label>Rip</Label>
           <Stepper label="Ripetizioni" min={1} max={30} value={reps} onChange={setReps} />
@@ -304,7 +395,7 @@ function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
         ))}
       </div>
 
-      {isOlympic && (
+      {isOlympic && barbell && (
         <div>
           <Label>Quanti kg in più potevi fare oggi?</Label>
           <div className="flex gap-2">

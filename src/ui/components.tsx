@@ -36,12 +36,13 @@ export function Button({
 }
 
 export function Chip({
-  children, selected, onClick, className = '',
-}: { children: ReactNode; selected?: boolean; onClick?: () => void; className?: string }) {
+  children, selected, onClick, className = '', 'aria-label': ariaLabel,
+}: { children: ReactNode; selected?: boolean; onClick?: () => void; className?: string; 'aria-label'?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={ariaLabel}
       aria-pressed={selected}
       className={`min-h-10 rounded-full px-3 text-sm font-medium transition-colors ${
         selected ? 'bg-accent-600 text-white' : 'bg-zinc-800 text-zinc-100 active:bg-zinc-700'

@@ -334,11 +334,37 @@ function SettingsSection() {
             ))}
           </div>
         </div>
+        <ChartExercises ids={s.chartExerciseIds} onChange={(ids) => set({ chartExerciseIds: ids })} />
         <div className="flex items-center justify-between">
           <span className="text-sm">Sedute a settimana (obiettivo)</span>
           <Stepper label="Sedute a settimana" min={1} max={14} value={s.weeklySessionsTarget} onChange={(v) => set({ weeklySessionsTarget: v })} />
         </div>
       </Card>
     </>
+  )
+}
+
+/** Esercizi di riferimento mostrati nei grafici. */
+function ChartExercises({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
+  const exMap = useExerciseMap()
+  const [picking, setPicking] = useState(false)
+  return (
+    <div>
+      <Label>Esercizi nei grafici</Label>
+      <div className="flex flex-wrap gap-2">
+        {ids.filter((id) => exMap.has(id)).map((id) => (
+          <Chip key={id} selected onClick={() => onChange(ids.filter((x) => x !== id))} aria-label={`Togli ${exMap.get(id)?.name} dai grafici`}>
+            {exMap.get(id)?.name} ✕
+          </Chip>
+        ))}
+        <Chip onClick={() => setPicking(true)}>+ Aggiungi</Chip>
+      </div>
+      <ExercisePicker
+        open={picking}
+        title="Aggiungi ai grafici"
+        onClose={() => setPicking(false)}
+        onPick={(p) => !ids.includes(p.id) && onChange([...ids, p.id])}
+      />
+    </div>
   )
 }

@@ -17,7 +17,7 @@ const CATEGORY_ORDER: ExerciseCategory[] = ['olympic', 'pull', 'squat', 'press',
 
 const ALIAS_INDEX = new Map(SEED_EXERCISES.map((s) => [exerciseSlug(s.name), (s.aliases ?? []).map(nameKey).join(' ')]))
 
-function matches(e: Exercise, q: string) {
+export function exerciseMatches(e: Exercise, q: string) {
   const k = nameKey(q)
   return !k || nameKey(e.name).includes(k) || (ALIAS_INDEX.get(e.id) ?? '').includes(k)
 }
@@ -46,7 +46,7 @@ export function ExercisePicker({
   const [building, setBuilding] = useState(false)
 
   const byCategory = useMemo(() => {
-    const filtered = exercises.filter((e) => matches(e, q)).sort((a, b) => a.name.localeCompare(b.name))
+    const filtered = exercises.filter((e) => exerciseMatches(e, q)).sort((a, b) => a.name.localeCompare(b.name))
     return CATEGORY_ORDER.map((c) => [c, filtered.filter((e) => e.category === c)] as const).filter(([, l]) => l.length)
   }, [exercises, q])
 
@@ -146,7 +146,7 @@ function ComplexBuilder({
   const exById = new Map(exercises.map((e) => [e.id, e]))
   const ref = reference ?? parts.find((p) => exById.get(p.exerciseId)?.isOlympic)?.exerciseId ?? parts[0]?.exerciseId ?? null
   const filtered = exercises
-    .filter((e) => ['olympic', 'pull', 'squat', 'press', 'hinge'].includes(e.category) && matches(e, q))
+    .filter((e) => ['olympic', 'pull', 'squat', 'press', 'hinge'].includes(e.category) && exerciseMatches(e, q))
     .sort((a, b) => a.name.localeCompare(b.name))
 
   async function save() {

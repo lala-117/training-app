@@ -3,6 +3,7 @@ import { db } from '../db/db'
 import { ensureSeed } from '../db/repo'
 import { isIos, isStandalone, requestPersistentStorage, type PersistState } from '../db/storage'
 import { HistoryScreen } from '../features/history/HistoryScreen'
+import { InfoSheet } from '../features/info/InfoSheet'
 import { ProfileScreen } from '../features/profile/ProfileScreen'
 import { SessionScreen } from '../features/session/SessionScreen'
 import { TodayScreen } from '../features/session/TodayScreen'
@@ -22,6 +23,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('today')
   const [openSession, setOpenSession] = useState<string | null>(null)
   const [persist, setPersist] = useState<PersistState | null>(null)
+  const [info, setInfo] = useState(false)
   const [dbState, setDbState] = useState<'loading' | 'ready' | 'error'>('loading')
 
   useEffect(() => {
@@ -44,9 +46,13 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
-      <header className="px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
         <h1 className="text-xl font-semibold">{TABS.find((t) => t.id === tab)?.label}</h1>
+        <button type="button" onClick={() => setInfo(true)} className="rounded-full border border-zinc-700 px-3 py-1 text-sm text-zinc-300" aria-label="Info: spiegazioni di sigle e calcoli">
+          Info
+        </button>
       </header>
+      <InfoSheet open={info} onClose={() => setInfo(false)} />
 
       <main className="flex-1 overflow-y-auto px-4 pb-6">
         {showInstallHint && (

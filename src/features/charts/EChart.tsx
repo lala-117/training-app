@@ -1,15 +1,15 @@
-import { BarChart, LineChart } from 'echarts/charts'
+import { BarChart, LineChart, ScatterChart } from 'echarts/charts'
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { useEffect, useRef } from 'react'
 
-echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
+echarts.use([BarChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
 
 /** Colori dei grafici (palette validata per contrasto e daltonismo su sfondo scuro). */
 export const CHART = {
-  series1: '#9887ef', // viola
-  series2: '#e24d8b', // fucsia
+  series1: '#8400ff', // viola (accent)
+  series2: '#cf5cff', // tinta di #b700ff (accent2), validata sul nero
   ink: '#efefef',
   ink2: '#9c9c9c',
   grid: '#2e2e33',

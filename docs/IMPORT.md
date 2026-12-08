@@ -23,7 +23,7 @@ considerato un elemento nuovo. In quel caso elimina prima la vecchia seduta dall
 ## Regole del formato
 
 - **Esercizi per nome, in inglese**: `snatch`, `clean`, `clean & jerk`, `jerk`, `split jerk`,
-  `power snatch`, `back squat`, `front squat`, `overhead squat`, `snatch pull`, `clean pull`,
+  `squat snatch`, `squat clean`, `power snatch`, `back squat`, `front squat`, `overhead squat`, `snatch pull`, `clean pull`,
   `push press`, `strict press`, `deadlift`, `pull-up`, `toes-to-bar`, `thruster`, `wall ball`…
   Alcuni nomi italiani vengono convertiti automaticamente (es. "strappo" → `snatch`,
   "girata" → `clean`, "slancio" → `clean & jerk`), ma è meglio usare quelli inglesi.
@@ -138,6 +138,8 @@ Dettagli sulle serie (`sets`):
 | `successfulReps` | no | ripetizioni riuscite (default: tutte). 0 = fallita |
 | `rpe` | no | 0-10 |
 | `kgMore` | no | alzate olimpiche: 0, 2, 5 o 10 kg in più possibili |
+| `implement` | no | `barbell` (default), `dumbbell`, `kettlebell` |
+| `implementCount` | no | solo manubri/kettlebell: 1 o 2. I `kg` sono **per singolo attrezzo** (2 manubri da 22,5 → `"kg": 22.5, "implementCount": 2`). Con manubri/kettlebell serve `kg`, non `percent` |
 | `restSec` | no | recupero in secondi |
 | `peakVelocity` | no | velocità di picco in m/s |
 
@@ -165,6 +167,10 @@ Regole:
   "overhead squat", "snatch pull", "clean pull", "push press", "strict press", "deadlift",
   "pull-up", "toes-to-bar", "thruster", "wall ball", "double under", "row", "run"…
   Mai "strappo", "slancio" o "girata".
+- "snatch" e "clean" = ricezione libera (o non specificata). Solo se è scritto esplicitamente
+  "squat snatch" / "squat clean" (anche "ss" / "sc") usa "squat snatch" / "squat clean".
+- Manubri o kettlebell: "implement": "dumbbell" o "kettlebell" e "implementCount": 1 o 2;
+  "kg" è il peso di UN attrezzo.
 - Date "aaaa-mm-gg". Solo per massimali e skill, se non conosci il giorno usa "aaaa-mm" o "aaaa".
 - Non inventare nulla: se un dato non c'è, ometti il campo. Non aggiungere campi non previsti.
 - Massimali: "confidence": "memory" se il dato era a memoria o incerto, altrimenti "certain";
@@ -231,7 +237,8 @@ Campi ammessi per ogni elemento (nessun altro):
 - goals: kind (kg | time | reps), exercise, label, target (kg, secondi o ripetizioni), deadline, achievedAt
 - sessions: date, start, durationMin, type (weightlifting | crossfit | other), sessionRpe (0-10), notes, tags, lifts, wod
 - lifts: exercise oppure complex [{exercise, reps}], reference, sets
-- sets: kg oppure percent, reps, sets, successfulReps, rpe, kgMore (0 | 2 | 5 | 10), restSec, peakVelocity
+- sets: kg oppure percent, reps, sets, successfulReps, rpe, kgMore (0 | 2 | 5 | 10), restSec, peakVelocity,
+  implement (barbell | dumbbell | kettlebell), implementCount (1 | 2)
 - wod: title, format (amrap | emom | for_time | chipper | tabata | intervals | other), description,
   timeCapMin, durationMin, rounds, intervalSec, benchmark, movements, score, rx
 - movements: exercise, reps, kg, distanceM, calories, note, scaling {kg, band, bandThicknessMm, variant, rx}

@@ -6,6 +6,7 @@ import { totalVolume } from '../../domain/volume'
 import { localDate } from '../../lib/dates'
 import { toVolumeEntries } from '../session/summary'
 import { Card, Empty } from '../../ui/components'
+import { ExerciseSearch } from './ExerciseHistory'
 
 const TYPE_LABEL = { weightlifting: 'Weightlifting', crossfit: 'CrossFit', other: 'Altro' } as const
 
@@ -35,6 +36,8 @@ export function HistoryScreen({ onOpenSession }: { onOpenSession: (id: string) =
   if (rows.length === 0) return <Empty>Nessuna seduta registrata. Iniziane una dalla scheda Oggi.</Empty>
 
   return (
+    <>
+    <ExerciseSearch />
     <ul className="space-y-2">
       {rows.map(({ s, minutes, load, volume, exercises, nSets }) => (
         <li key={s.id}>
@@ -67,5 +70,6 @@ export function HistoryScreen({ onOpenSession }: { onOpenSession: (id: string) =
         </li>
       ))}
     </ul>
+    </>
   )
 }
