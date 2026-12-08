@@ -1,0 +1,84 @@
+# Miglioramenti richiesti
+
+Raccolti dopo le prime prove della Fase 1. Ogni voce ha la proposta di come realizzarla e,
+dove serve, la domanda aperta. Quando una voce viene decisa, la decisione va anche in
+`docs/SPEC.md` (sezione "Decisioni").
+
+Stato: 📝 da fare · ❓ serve una risposta · ✅ fatto
+
+## 2026-12-08
+
+### 1. Attrezzo e carico: 1 manubrio, 2 manubri, bilanciere, kettlebell 📝
+**Richiesta:** scegliere l'attrezzo (1 DB, 2 DB, BB, 1 KB, 2 KB) e indicare il carico,
+chiarendo se i kg si riferiscono a un solo manubrio o al totale.
+
+**Proposta:**
+- Nuovo campo della serie `implement`: `barbell` (default) · `dumbbell` · `kettlebell`, con
+  `implementCount` 1 o 2.
+- I kg si inseriscono **sempre per singolo attrezzo** (come sono scritti sul manubrio):
+  "2 DB da 22,5" = 22,5 kg × 2. L'app mostra "2 × 22,5 kg".
+- Volume load = kg × numero di attrezzi × ripetizioni.
+- % del massimale: solo per il bilanciere (un massimale con manubri è un altro esercizio).
+- Nella seduta: chip `BB · 1 DB · 2 DB · 1 KB · 2 KB` sopra i kg; l'app ricorda l'ultima scelta
+  per ogni esercizio.
+- Import/export: campi `implement` e `implementCount` facoltativi (default bilanciere).
+
+### 2. Colori: nero, viola, bianco, fucsia 📝 ❓
+**Proposta:** sfondo nero, testo bianco, **viola** come colore principale (pulsanti, selezioni,
+scheda attiva), **fucsia** come secondo colore (evidenze, nuovi massimali, seconda serie nei grafici).
+Colori dei grafici verificati per contrasto e daltonismo prima di adottarli.
+
+**Domanda:** riuscita/fallita restano verde/rosso (si capiscono al volo) o le facciamo
+viola/fucsia?
+
+### 3. Squat snatch e squat clean distinti da snatch e clean 📝
+**Richiesta:** poter scegliere "squat snatch" e "squat clean" (anche abbreviato "sc").
+"Snatch" e "clean" senza altro = **ricezione libera** (squat o power, come viene).
+
+**Proposta:**
+- Nuovi esercizi nel catalogo: `squat snatch`, `squat clean` (olimpici).
+- Alias riconosciuti nella ricerca e nell'import: "ss", "sq snatch" → squat snatch; "sc",
+  "sq clean" → squat clean. Oggi "squat snatch" viene convertito in "snatch": va tolto.
+- % e kg: si usa il massimale dell'esercizio stesso; se non c'è, quello di snatch / clean
+  (indicato con "rif. snatch").
+- I dati già importati come "snatch" restano "snatch" (ricezione libera).
+
+### 4. Riordinare le serie 📝
+**Problema:** una serie cancellata per sbaglio e rifatta finisce in fondo.
+
+**Proposta:**
+- **"Annulla"** per qualche secondo dopo ogni cancellazione: la serie torna al suo posto.
+- **Modalità "Riordina"** nel blocco: frecce ↑ ↓ su ogni serie (più affidabili del
+  trascinamento sul telefono).
+
+### 5. Cronometro, poi timer (EMOM ecc.) 📝 *più avanti*
+- Prima: cronometro semplice nella seduta (start/stop, giri).
+- Poi, insieme ai WOD (Fase 2 o successiva): timer per EMOM, Tabata, AMRAP, intervalli,
+  con segnale sonoro e vibrazione.
+
+### 6. Grafici solo per gli esercizi "benchmark" 📝 ❓
+**Richiesta:** i grafici attuali non piacciono. Mostrarli solo per gli esercizi di riferimento:
+front squat, back squat, alzate olimpiche, stacco (deadlift), pull-up ecc.
+
+**Proposta:**
+- Contrassegno "esercizio di riferimento" sugli esercizi: attivo di default per snatch,
+  clean, jerk, clean & jerk, squat snatch, squat clean, front squat, back squat,
+  overhead squat, deadlift, strict press, push press, pull-up; modificabile da Profilo.
+- La scheda Grafici mostra solo questi esercizi.
+
+**Domanda:** cosa vuoi vedere per ciascuno? Per esempio:
+- a) **carico massimo** sollevato ogni settimana/seduta, con i massimali segnati;
+- b) **massimale stimato (e1RM)** nel tempo (previsto in Fase 3);
+- c) **volume** (quello di adesso);
+- d) altro.
+
+### 7. Cercare un esercizio e vedere lo storico 📝
+**Richiesta:** cercare un esercizio e vedere quanto carico e quante serie × ripetizioni
+si erano fatte.
+
+**Proposta:** nella scheda Storico, campo **"Cerca esercizio"**: elenco delle sedute in cui
+compare, dalla più recente, con le serie in forma compatta, per esempio
+`7 dic · 5×2 @ 52,5 kg · 1×1 @ 57,5 kg (+2) · ✗ 60 kg`, e in cima il massimale attuale
+e il miglior carico recente.
+Lo stesso storico si apre toccando il nome dell'esercizio durante la seduta, così puoi
+controllare cosa hai fatto l'ultima volta mentre ti alleni.

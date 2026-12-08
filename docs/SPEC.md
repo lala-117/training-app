@@ -1,7 +1,7 @@
 # SPEC — App di tracking allenamento (weightlifting + CrossFit)
 
 > Documento di specifica. Le decisioni prese durante lo sviluppo sono registrate nella sezione
-> **"Decisioni"** in fondo. Stato attuale: **Fase 1 in revisione** (PR `feat/fase-1`).
+> **"Decisioni"** in fondo. Stato attuale: **Fase 1 completata**; miglioramenti richiesti in `docs/BACKLOG.md`.
 
 ## Come lavorare
 Prima di scrivere codice, leggi tutto questo documento e proponimi:
@@ -163,7 +163,7 @@ Le **note compaiono come icona** sui punti dei grafici, così si capisce subito 
 ## Piano a fasi
 
 - **Fase 0 — Fondamenta** ✅ scheletro PWA installabile e offline, database locale, calcoli base testati (e1RM, % ↔ kg, volume, carico interno, acuto/cronico), CI, deploy Cloudflare.
-- **Fase 1 — MVP weightlifting + import** 🔍 in revisione: profilo (massimali con date approssimative, peso, obiettivi con barra e raggiungimento automatico, impostazioni), inserimento rapido della seduta (kg ↔ %, complessi, riuscite/fallite, RPE o "kg in più", ripeti serie, recupero e velocità facoltativi; alla fine sRPE, orari, tag, note, nuovi massimali), storico modificabile, grafici 3 e 13 con rapporto acuto/cronico, importa/esporta dati.
+- **Fase 1 — MVP weightlifting + import** ✅: profilo (massimali con date approssimative, peso, obiettivi con barra e raggiungimento automatico, impostazioni), inserimento rapido della seduta (kg ↔ %, complessi, riuscite/fallite, RPE o "kg in più", ripeti serie, recupero e velocità facoltativi; alla fine sRPE, orari, tag, note, nuovi massimali), storico modificabile, grafici 3 e 13 con rapporto acuto/cronico, importa/esporta dati.
 - **Fase 2 — CrossFit**: WOD, scaling, punteggio, benchmark, grafico 8, obiettivi raggiunti automaticamente.
 - **Fase 3 — Analisi e RPE** (chiude l'MVP): grafici 1 e 2, calibrazione RPE e scheda "Il tuo RPE", note come icone sui grafici.
 - **Fase 4 — Skill e altri grafici**; **Fase 5 — Avanzato** (potenza, bike erg, radar, sessione di calibrazione); poi coach, gruppi, VBT, questionario mattutino.

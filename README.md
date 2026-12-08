@@ -5,6 +5,7 @@ Interfaccia in italiano, funziona offline, dati salvati sul dispositivo.
 
 - Specifica e decisioni: [`docs/SPEC.md`](docs/SPEC.md)
 - Formato per importare i dati: [`docs/IMPORT.md`](docs/IMPORT.md)
+- Miglioramenti richiesti: [`docs/BACKLOG.md`](docs/BACKLOG.md)
 - Calcoli (formule documentate e testate): [`src/domain/`](src/domain)
 
 ## Sviluppo
