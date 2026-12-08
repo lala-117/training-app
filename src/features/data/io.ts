@@ -132,6 +132,7 @@ export async function buildExport(database: TrainingDb = db): Promise<ImportFile
         const att = attemptsBySet.get(e.id)
         lifts[lifts.length - 1]!.sets.push(omitEmpty({
           kg: e.kg, reps: e.reps, percent: e.percentInput,
+          implement: e.implement, implementCount: e.implement ? e.implementCount : undefined,
           successfulReps: att && att[1]! > 0 ? att[0] : undefined,
           rpe: e.rpe, kgMore: e.kgMore, restSec: e.restSec, peakVelocity: e.peakVelocity,
         }))

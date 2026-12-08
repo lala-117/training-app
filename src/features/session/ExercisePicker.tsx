@@ -162,7 +162,7 @@ function ComplexBuilder({
       <p className="text-sm text-zinc-400">Aggiungi gli esercizi nell'ordine in cui li esegui.</p>
       <ol className="space-y-2">
         {parts.map((p, i) => (
-          <li key={i} className="flex items-center justify-between gap-2 rounded-xl bg-zinc-800 p-2">
+          <li key={i} className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 p-2">
             <span className="flex-1">{exById.get(p.exerciseId)?.name}</span>
             <Stepper label="Ripetizioni" min={1} max={10} value={p.reps}
               onChange={(v) => setParts(parts.map((x, j) => (j === i ? { ...x, reps: v } : x)))} />

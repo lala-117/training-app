@@ -4,10 +4,10 @@ import { parseDecimal } from '../lib/dates'
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-yellow-400 text-zinc-900 active:bg-yellow-300',
-  success: 'bg-emerald-500 text-zinc-950 active:bg-emerald-400',
-  secondary: 'bg-zinc-700 text-zinc-100 active:bg-zinc-600',
-  danger: 'bg-red-500/90 text-white active:bg-red-400',
+  primary: 'bg-accent-600 text-white active:bg-accent-500',
+  success: 'bg-accent-600 text-white active:bg-accent-500',
+  secondary: 'bg-zinc-800 text-zinc-100 active:bg-zinc-700',
+  danger: 'bg-accent2-600 text-white active:bg-accent2-500',
   ghost: 'bg-transparent text-zinc-300 active:bg-zinc-800',
 }
 
@@ -44,7 +44,7 @@ export function Chip({
       onClick={onClick}
       aria-pressed={selected}
       className={`min-h-10 rounded-full px-3 text-sm font-medium transition-colors ${
-        selected ? 'bg-yellow-400 text-zinc-900' : 'bg-zinc-700 text-zinc-100 active:bg-zinc-600'
+        selected ? 'bg-accent-600 text-white' : 'bg-zinc-800 text-zinc-100 active:bg-zinc-700'
       } ${className}`}
     >
       {children}
@@ -53,7 +53,7 @@ export function Chip({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl bg-zinc-800/80 p-4 ${className}`}>{children}</section>
+  return <section className={`rounded-2xl bg-zinc-900 p-4 ${className}`}>{children}</section>
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -70,7 +70,7 @@ export function Label({ children }: { children: ReactNode }) {
 }
 
 const inputClass =
-  'min-h-11 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100 outline-none focus:border-yellow-400'
+  'min-h-11 w-full rounded-xl border border-zinc-700 bg-black px-3 text-base text-zinc-100 outline-none focus:border-accent-500'
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ''}`} />
@@ -169,7 +169,7 @@ export function ProgressBar({ value }: { value: number }) {
   const pct = Math.round(Math.max(0, Math.min(1, value)) * 100)
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-700" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full bg-yellow-400" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-accent-500" style={{ width: `${pct}%` }} />
     </div>
   )
 }

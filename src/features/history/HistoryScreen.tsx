@@ -39,7 +39,7 @@ export function HistoryScreen({ onOpenSession }: { onOpenSession: (id: string) =
       {rows.map(({ s, minutes, load, volume, exercises, nSets }) => (
         <li key={s.id}>
           <button type="button" className="w-full text-left" onClick={() => onOpenSession(s.id)}>
-            <Card className="space-y-1 active:bg-zinc-700">
+            <Card className="space-y-1 active:bg-zinc-800">
               <div className="flex items-baseline justify-between">
                 <span className="font-semibold capitalize">
                   {new Date(s.startedAt).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}

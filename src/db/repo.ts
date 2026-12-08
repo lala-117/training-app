@@ -1,11 +1,12 @@
 import { newId } from '../lib/id'
 import { db, type TrainingDb } from './db'
-import { exerciseSlug, SEED_EXERCISES, SEED_SKILL_TRACKS } from './seed'
+import { DEFAULT_CHART_EXERCISES, exerciseSlug, SEED_EXERCISES, SEED_SKILL_TRACKS } from './seed'
 import { LOCAL_OWNER, type Base, type Exercise, type Settings, type SkillStep, type SkillTrack } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'settings',
   e1rmMethod: 'rts',
+  chartExerciseIds: DEFAULT_CHART_EXERCISES,
   roundingKg: 0.5,
   weeklySessionsTarget: 3,
   calibrationMinSets: 15,

@@ -26,7 +26,7 @@ export function TodayScreen({ onOpenSession, onGoProfile }: { onOpenSession: (id
   return (
     <div className="space-y-4">
       {active ? (
-        <Card className="space-y-3 border border-yellow-400/40">
+        <Card className="space-y-3 border border-accent-500/50">
           <div>
             <div className="font-semibold">Seduta in corso</div>
             <div className="text-sm text-zinc-400">Iniziata alle {new Date(active.startedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</div>

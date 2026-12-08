@@ -191,7 +191,7 @@ function GoalsSection() {
                   onClick={() => confirm('Eliminare questo obiettivo?') && softDelete(db.goals, g.id)}>✕</Button>
               </div>
               {g.achievedAt ? (
-                <div className="mt-1 text-sm font-medium text-emerald-400">✓ Raggiunto il {formatApproxDate(g.achievedAt)}</div>
+                <div className="mt-1 text-sm font-medium text-accent-400">✓ Raggiunto il {formatApproxDate(g.achievedAt)}</div>
               ) : progress !== null ? (
                 <div className="mt-2"><ProgressBar value={progress} /></div>
               ) : (

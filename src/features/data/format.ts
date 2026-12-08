@@ -75,6 +75,8 @@ export const setSchema = z
     percent: z.number().min(0).max(150).optional(),
     reps: z.number().int().min(1).max(100),
     sets: z.number().int().min(1).max(LIMITS.repeatSets).optional(),
+    implement: z.enum(['barbell', 'dumbbell', 'kettlebell']).optional(),
+    implementCount: z.union([z.literal(1), z.literal(2)]).optional(),
     successfulReps: z.number().int().min(0).optional(),
     rpe: rpe.optional(),
     kgMore: z.union([z.literal(0), z.literal(2), z.literal(5), z.literal(10)]).optional(),
@@ -82,6 +84,13 @@ export const setSchema = z
     peakVelocity: z.number().min(0).max(5).optional(),
   })
   .refine((s) => s.kg !== undefined || s.percent !== undefined, { message: 'serve "kg" oppure "percent"' })
+  .refine((s) => s.implementCount === undefined || (s.implement !== undefined && s.implement !== 'barbell'), {
+    message: '"implementCount" vale solo per manubri o kettlebell',
+    path: ['implementCount'],
+  })
+  .refine((s) => s.percent === undefined || s.kg !== undefined || s.implement === undefined || s.implement === 'barbell', {
+    message: 'con manubri o kettlebell indica i kg (la % vale solo per il bilanciere)',
+  })
   .refine((s) => s.successfulReps === undefined || s.successfulReps <= s.reps, {
     message: '"successfulReps" non può superare "reps"',
     path: ['successfulReps'],

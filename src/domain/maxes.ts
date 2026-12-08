@@ -44,6 +44,22 @@ export function currentMax(maxes: readonly MaxLike[], exerciseId: string): Curre
   return null
 }
 
+/**
+ * Massimale di riferimento per calcolare % e kg: quello dell'esercizio stesso o,
+ * se manca, quello dell'esercizio "genitore" (es. squat snatch → snatch).
+ */
+export function referenceMax(
+  maxes: readonly MaxLike[],
+  exerciseId: string,
+  fallback: Readonly<Record<string, string>>,
+): (CurrentMax & { fromExerciseId: string }) | null {
+  const own = currentMax(maxes, exerciseId)
+  if (own) return { ...own, fromExerciseId: exerciseId }
+  const parent = fallback[exerciseId]
+  const inherited = parent ? currentMax(maxes, parent) : null
+  return inherited && parent ? { ...inherited, fromExerciseId: parent } : null
+}
+
 export interface LiftForPr {
   exerciseId: string
   kg: number

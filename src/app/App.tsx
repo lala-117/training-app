@@ -32,7 +32,7 @@ export function App() {
   }, [])
 
   if (dbState === 'error') {
-    return <div className="p-6 text-red-300">Impossibile aprire il database locale. Prova a ricaricare la pagina.</div>
+    return <div className="p-6 text-accent2-300">Impossibile aprire il database locale. Prova a ricaricare la pagina.</div>
   }
   if (dbState === 'loading') return null
 
@@ -69,13 +69,13 @@ export function App() {
         {tab === 'profile' && <ProfileScreen />}
       </main>
 
-      <nav className="grid grid-cols-4 border-t border-zinc-800 bg-zinc-900 pb-[env(safe-area-inset-bottom)]">
+      <nav className="grid grid-cols-4 border-t border-zinc-800 bg-black pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`py-3 text-sm font-medium ${tab === t.id ? 'text-yellow-400' : 'text-zinc-400'}`}
+            className={`py-3 text-sm font-medium ${tab === t.id ? 'text-accent-400' : 'text-zinc-400'}`}
             aria-current={tab === t.id ? 'page' : undefined}
           >
             {t.label}
@@ -87,5 +87,5 @@ export function App() {
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <div className="mb-3 rounded-xl bg-yellow-400/10 p-3 text-sm text-yellow-200">{children}</div>
+  return <div className="mb-3 rounded-xl bg-accent-500/15 p-3 text-sm text-accent-200">{children}</div>
 }

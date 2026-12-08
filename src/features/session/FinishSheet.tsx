@@ -120,11 +120,11 @@ export function FinishSheet({
         </div>
 
         {candidates.length > 0 && (
-          <div className="rounded-xl bg-emerald-500/10 p-3">
-            <p className="mb-2 font-medium text-emerald-300">Nuovi massimali! Salvarli?</p>
+          <div className="rounded-xl bg-accent-500/15 p-3">
+            <p className="mb-2 font-medium text-accent-300">Nuovi massimali! Salvarli?</p>
             {candidates.map((c) => (
               <label key={c.exerciseId} className="flex min-h-10 items-center gap-3 text-sm">
-                <input type="checkbox" className="size-5 accent-emerald-400" checked={accepted(c.exerciseId)}
+                <input type="checkbox" className="size-5 accent-accent-500" checked={accepted(c.exerciseId)}
                   onChange={(e) => setAcceptMax({ ...acceptMax, [c.exerciseId]: e.target.checked })} />
                 {exMap.get(c.exerciseId)?.name}: {formatKg(c.kg)}
                 {c.previousKg !== null && <span className="text-zinc-400">(prima {formatKg(c.previousKg)})</span>}
@@ -134,7 +134,7 @@ export function FinishSheet({
         )}
 
         <Button variant="primary" className="w-full" onClick={save}>Salva seduta</Button>
-        <Button variant="ghost" className="w-full text-red-300" onClick={remove}>Elimina seduta</Button>
+        <Button variant="ghost" className="w-full text-accent2-300" onClick={remove}>Elimina seduta</Button>
       </div>
     </Sheet>
   )

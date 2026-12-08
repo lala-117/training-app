@@ -86,7 +86,7 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
 
       <main className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {session.type === 'crossfit' && (
-          <p className="rounded-xl bg-zinc-800 p-3 text-sm text-zinc-300">
+          <p className="rounded-xl bg-zinc-900 p-3 text-sm text-zinc-300">
             La registrazione del WOD arriva nella prossima fase. Per ora puoi salvare la parte di forza, la durata, l'sRPE e le note.
           </p>
         )}
@@ -146,7 +146,7 @@ function Block({
   const isOlympic = complex ? complex.components.some((c) => exMap.get(c.exerciseId)?.isOlympic) : Boolean(ref?.isOlympic)
 
   return (
-    <section className={`rounded-2xl p-3 ${active ? 'bg-zinc-800' : 'bg-zinc-800/50'}`}>
+    <section className={`rounded-2xl p-3 ${active ? 'bg-zinc-900 ring-1 ring-accent-500/50' : 'bg-zinc-900/60'}`}>
       <button type="button" className="flex w-full items-baseline justify-between text-left" onClick={onActivate}>
         <span className="font-semibold">{name}</span>
         <span className="text-xs text-zinc-400">
@@ -199,7 +199,7 @@ function SetRow({ n, set, ok, max, sessionId }: {
         {set.rpe !== undefined && <span className="text-zinc-400"> · RPE {String(set.rpe).replace('.', ',')}</span>}
         {set.kgMore !== undefined && <span className="text-zinc-400"> · +{set.kgMore}</span>}
       </span>
-      <span className={failed ? 'text-red-400' : 'text-emerald-400'} aria-label={failed ? `${success} su ${set.reps} riuscite` : 'riuscita'}>
+      <span className={failed ? 'text-accent2-400' : 'text-accent-400'} aria-label={failed ? `${success} su ${set.reps} riuscite` : 'riuscita'}>
         {failed ? `✗ ${success}/${set.reps}` : '✓'}
       </span>
       <Button variant="ghost" className="min-h-9 px-2 text-zinc-400" aria-label="Ripeti serie" onClick={repeat}>⟳</Button>

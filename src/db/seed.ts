@@ -16,7 +16,9 @@ interface SeedExercise {
 
 export const SEED_EXERCISES: SeedExercise[] = [
   // Olimpiche — snatch
-  { name: 'snatch', category: 'olympic', olympic: true, aliases: ['strappo', 'full snatch', 'squat snatch'] },
+  // "snatch" e "clean" senza altro = ricezione libera (squat o power, come viene)
+  { name: 'snatch', category: 'olympic', olympic: true, aliases: ['strappo'] },
+  { name: 'squat snatch', category: 'olympic', olympic: true, aliases: ['ss', 'sq snatch', 'full snatch', 'strappo completo'] },
   { name: 'power snatch', category: 'olympic', olympic: true, aliases: ['strappo di potenza', 'strappo potenza'] },
   { name: 'hang snatch', category: 'olympic', olympic: true, aliases: ['strappo dalla sospensione', 'strappo da sospensione'] },
   { name: 'hang power snatch', category: 'olympic', olympic: true },
@@ -28,7 +30,8 @@ export const SEED_EXERCISES: SeedExercise[] = [
   { name: 'snatch deadlift', category: 'pull', aliases: ['stacco di strappo'] },
   { name: 'overhead squat', category: 'squat', aliases: ['ohs', 'squat overhead'] },
   // Olimpiche — clean & jerk
-  { name: 'clean', category: 'olympic', olympic: true, aliases: ['girata', 'squat clean', 'full clean'] },
+  { name: 'clean', category: 'olympic', olympic: true, aliases: ['girata'] },
+  { name: 'squat clean', category: 'olympic', olympic: true, aliases: ['sc', 'sq clean', 'full clean', 'girata completa'] },
   { name: 'power clean', category: 'olympic', olympic: true, aliases: ['girata di potenza', 'girata potenza'] },
   { name: 'hang clean', category: 'olympic', olympic: true, aliases: ['girata dalla sospensione'] },
   { name: 'hang power clean', category: 'olympic', olympic: true },
@@ -95,6 +98,15 @@ export const SEED_EXERCISES: SeedExercise[] = [
   { name: 'ski erg', category: 'monostructural', units: ['m', 'cal'], aliases: ['ski'] },
 ]
 
+/**
+ * Se un esercizio non ha un massimale proprio, la % si calcola sul massimale
+ * di questo esercizio "genitore" (es. squat snatch → snatch).
+ */
+export const MAX_FALLBACK: Record<string, string> = {
+  'squat-snatch': 'snatch',
+  'squat-clean': 'clean',
+}
+
 /** Slug stabile dal nome: "clean & jerk" → "clean-and-jerk". */
 export function exerciseSlug(name: string): string {
   return name
@@ -131,6 +143,12 @@ export const SEED_SKILL_TRACKS: { name: string; steps: string[] }[] = [
   { name: 'Handstand', steps: ['wall hold', 'wall walk', 'pike/abmat HSPU', 'HSPU', 'handstand walk'] },
   { name: 'Double under', steps: ['single', 'power single', 'DU singoli', 'DU unbroken'] },
   { name: 'Altre', steps: ['pistol squat', 'rope climb', 'legless rope climb'] },
+]
+
+/** Esercizi di riferimento mostrati nei grafici (modificabili dal Profilo). */
+export const DEFAULT_CHART_EXERCISES = [
+  'snatch', 'squat-snatch', 'clean', 'squat-clean', 'jerk', 'clean-and-jerk', 'front-squat', 'back-squat',
+  'overhead-squat', 'deadlift', 'strict-press', 'push-press', 'pull-up',
 ]
 
 /** Etichette rapide predefinite per le note della seduta. */

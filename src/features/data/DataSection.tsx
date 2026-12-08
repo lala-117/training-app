@@ -89,11 +89,11 @@ export function DataSection() {
 
         {state.step === 'errors' && (
           <div className="space-y-3">
-            <p className="text-red-300">Il file non è stato importato. Correggi questi punti e riprova:</p>
+            <p className="text-accent2-300">Il file non è stato importato. Correggi questi punti e riprova:</p>
             <ul className="space-y-2 text-sm">
               {state.errors.slice(0, 50).map((e, i) => (
-                <li key={i} className="rounded-lg bg-zinc-800 p-2">
-                  {e.path && <code className="block text-xs text-yellow-300">{e.path}</code>}
+                <li key={i} className="rounded-lg bg-zinc-900 p-2">
+                  {e.path && <code className="block text-xs text-accent-300">{e.path}</code>}
                   {e.message}
                 </li>
               ))}
@@ -121,7 +121,7 @@ export function DataSection() {
 
         {state.step === 'done' && (
           <div className="space-y-3">
-            <p className="text-emerald-300">Importazione completata.</p>
+            <p className="text-accent-300">Importazione completata.</p>
             <CountsTable counts={state.counts} />
             <Button variant="primary" className="w-full" onClick={close}>Fatto</Button>
           </div>

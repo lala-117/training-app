@@ -96,6 +96,7 @@ export interface Goal extends Base {
 
 export interface Settings {
   id: 'settings'
+  chartExerciseIds: string[] // esercizi di riferimento mostrati nei grafici
   e1rmMethod: 'rts' | 'epley'
   roundingKg: number
   weeklySessionsTarget: number
@@ -147,13 +148,18 @@ export interface Session extends Base {
 
 export type KgMore = 0 | 2 | 5 | 10
 
+/** Attrezzo usato. I kg sono SEMPRE per singolo attrezzo (es. 2 manubri da 22,5 → kg 22,5, count 2). */
+export type Implement = 'barbell' | 'dumbbell' | 'kettlebell'
+
 /** Una serie di weightlifting (esercizio singolo o complesso). */
 export interface SetEntry extends Base {
   sessionId: string
   order: number
   exerciseId?: string
   complexId?: string
-  kg: number
+  kg: number // per singolo attrezzo
+  implement?: Implement // assente = bilanciere
+  implementCount?: 1 | 2 // manubri/kettlebell: uno o due
   percentInput?: number // se l'utente ha inserito la % invece dei kg
   reps: number // per i complessi: quante volte il complesso
   restSec?: number

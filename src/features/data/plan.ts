@@ -12,9 +12,9 @@
  */
 import { approxToDate, isoFromLocal, parseDuration } from '../../lib/dates'
 import { contentId } from '../../lib/id'
-import { currentMax, type MaxLike } from '../../domain/maxes'
+import { referenceMax, type MaxLike } from '../../domain/maxes'
 import { kgFromPercent } from '../../domain/percent'
-import { exerciseSlug, nameKey, SEED_EXERCISES } from '../../db/seed'
+import { exerciseSlug, MAX_FALLBACK, nameKey, SEED_EXERCISES } from '../../db/seed'
 import { skillStepId, skillTrackId } from '../../db/repo'
 import {
   LOCAL_OWNER, type Attempt, type Base, type BodyWeight, type Complex, type Exercise, type Goal, type Max,
@@ -101,7 +101,7 @@ function base(id: string, at: string): Base {
 
 function maxAt(maxes: MaxLike[], exerciseId: string, date: string) {
   const before = maxes.filter((m) => approxToDate(m.date) <= date)
-  return currentMax(before, exerciseId) ?? currentMax(maxes, exerciseId)
+  return referenceMax(before, exerciseId, MAX_FALLBACK) ?? referenceMax(maxes, exerciseId, MAX_FALLBACK)
 }
 
 export async function planImport(file: ImportFile, ctx: PlanContext): Promise<ImportPlan> {
@@ -235,6 +235,7 @@ export async function planImport(file: ImportFile, ctx: PlanContext): Promise<Im
             ...(exerciseId ? { exerciseId } : {}),
             ...(complexId ? { complexId } : {}),
             ...(set.percent !== undefined ? { percentInput: set.percent } : {}),
+            ...(set.implement && set.implement !== 'barbell' ? { implement: set.implement, implementCount: set.implementCount ?? 1 } : {}),
             ...(set.rpe !== undefined ? { rpe: set.rpe } : {}),
             ...(set.kgMore !== undefined ? { kgMore: set.kgMore } : {}),
             ...(set.restSec !== undefined ? { restSec: set.restSec } : {}),

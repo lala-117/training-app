@@ -1,5 +1,24 @@
 @import 'tailwindcss';
 
+/*
+ * TEMA — unico punto dove cambiare i colori dell'app.
+ * accent  = colore principale (pulsanti, selezioni, riuscita)
+ * accent2 = secondo colore (fallita, evidenze)
+ * I colori dei grafici sono in src/features/charts/EChart.tsx (CHART).
+ * Valori provvisori (viola / fucsia), in attesa dei codici definitivi.
+ */
+@theme {
+  --color-accent-200: #ddd6fe;
+  --color-accent-300: #c4b5fd;
+  --color-accent-400: #a78bfa;
+  --color-accent-500: #8b5cf6;
+  --color-accent-600: #7c3aed;
+  --color-accent2-300: #f0abfc;
+  --color-accent2-400: #e879f9;
+  --color-accent2-500: #d946ef;
+  --color-accent2-600: #c026d3;
+}
+
 :root {
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
@@ -13,7 +32,7 @@ body,
 
 body {
   margin: 0;
-  background: #18181b;
+  background: #000000;
   color: #f4f4f5;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overscroll-behavior-y: none;
@@ -38,8 +57,8 @@ body {
   border-radius: 9999px;
 }
 .chart-tip .tip-dot.s1 {
-  background: #338ced;
+  background: #9887ef;
 }
 .chart-tip .tip-dot.s2 {
-  background: #e76624;
+  background: #e24d8b;
 }
