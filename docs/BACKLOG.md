@@ -70,6 +70,8 @@ front squat, back squat, alzate olimpiche, stacco (deadlift), pull-up ecc.
 per ogni esercizio di riferimento (anticipato dalla Fase 3): un punto per seduta (la stima
 migliore del giorno), media mobile per togliere il rumore, massimali reali segnati con la
 data. Per ora e1RM "grezzo"; la correzione con la calibrazione personale dell'RPE arriva in Fase 3.
+Resta anche il **volume** per esercizio, con la scelta tra **serie × ripetizioni** (quante
+alzate) e **tonnellaggio** (kg totali).
 Gli altri grafici sono da decidere più avanti (idee: carico massimo per seduta, curva
 carico-RPE, distribuzione delle intensità, rapporti tra alzate tipo snatch/clean).
 
