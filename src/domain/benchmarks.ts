@@ -2,7 +2,7 @@
  * Benchmark CrossFit più comuni, con i carichi RX ufficiali convertiti in kg
  * (95/65 lb → 43/29 kg, 135/95 lb → 61/43 kg, 225/155 lb → 102/70 kg,
  *  155/105 lb → 70/47 kg, 45/35 lb → 20/15 kg; kettlebell 24/16 kg; wall ball 9/6 kg).
- * `kg` = { women, men }; la categoria RX si sceglie nel Profilo.
+ * `kg` = { women, men }; quale usare dipende dal sesso indicato nel Profilo (facoltativo).
  * I nomi degli esercizi corrispondono al catalogo (seed.ts).
  * Negli schemi a ripetizioni decrescenti (21-15-9…) `reps` è il totale e lo schema è in `note`.
  */
@@ -115,6 +115,17 @@ export const BENCHMARKS: readonly Benchmark[] = [
     movements: [{ exercise: 'pull-up', reps: 5 }, { exercise: 'push-up', reps: 10 }, { exercise: 'air squat', reps: 15 }],
   },
 ]
+
+/** Carichi RX da usare: donne / uomini; nessuno (si mostrano entrambi) se non specificato. */
+export function rxDivisionFor(sex: 'female' | 'male' | 'unspecified' | undefined): RxDivision | undefined {
+  return sex === 'female' ? 'women' : sex === 'male' ? 'men' : undefined
+}
+
+/** Testo del carico RX, es. "29 kg" oppure "29 / 43 kg" (donne / uomini) se la categoria non è indicata. */
+export function rxKgLabel(kg: { women: number; men: number }, division: RxDivision | undefined): string {
+  const n = (v: number) => String(v).replace('.', ',')
+  return division ? `${n(kg[division])} kg` : `${n(kg.women)} / ${n(kg.men)} kg`
+}
 
 export function findBenchmark(name: string): Benchmark | undefined {
   const k = name.trim().toLowerCase()

@@ -94,6 +94,8 @@ export interface Goal extends Base {
   achievedAt: string | null // compilato automaticamente
 }
 
+export type Sex = 'female' | 'male' | 'unspecified'
+
 export interface Settings {
   id: 'settings'
   chartExerciseIds: string[] // esercizi di riferimento mostrati nei grafici
@@ -101,7 +103,8 @@ export interface Settings {
   roundingKg: number
   weeklySessionsTarget: number
   calibrationMinSets: number
-  rxDivision?: 'women' | 'men' // categoria per i carichi RX dei benchmark (scelta dall'utente)
+  /** Facoltativo; serve solo a precompilare i carichi RX dei benchmark. 'unspecified' = altro / preferisce non dirlo. */
+  sex?: Sex
 }
 
 // ---------- Workout (prescrizione) ----------

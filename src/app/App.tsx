@@ -4,6 +4,8 @@ import { ensureSeed } from '../db/repo'
 import { isIos, isStandalone, requestPersistentStorage, type PersistState } from '../db/storage'
 import { HistoryScreen } from '../features/history/HistoryScreen'
 import { InfoSheet } from '../features/info/InfoSheet'
+import { TimerProvider } from '../features/timer/TimerContext'
+import { TimerButton, TimerOverlay, TimerPill } from '../features/timer/TimerScreen'
 import { ProfileScreen } from '../features/profile/ProfileScreen'
 import { SessionScreen } from '../features/session/SessionScreen'
 import { TodayScreen } from '../features/session/TodayScreen'
@@ -20,6 +22,16 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 export function App() {
+  return (
+    <TimerProvider>
+      <Shell />
+      <TimerPill />
+      <TimerOverlay />
+    </TimerProvider>
+  )
+}
+
+function Shell() {
   const [tab, setTab] = useState<Tab>('today')
   const [openSession, setOpenSession] = useState<string | null>(null)
   const [persist, setPersist] = useState<PersistState | null>(null)
@@ -48,13 +60,16 @@ export function App() {
     <div className="mx-auto flex h-full max-w-md flex-col">
       <header className="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
         <h1 className="text-xl font-semibold">{TABS.find((t) => t.id === tab)?.label}</h1>
-        <button type="button" onClick={() => setInfo(true)} className="rounded-full border border-zinc-700 px-3 py-1 text-sm text-zinc-300" aria-label="Info: spiegazioni di sigle e calcoli">
-          Info
-        </button>
+        <div className="flex gap-2">
+          <TimerButton />
+          <button type="button" onClick={() => setInfo(true)} className="rounded-full border border-zinc-700 px-3 py-1 text-sm text-zinc-300" aria-label="Info: spiegazioni di sigle e calcoli">
+            Info
+          </button>
+        </div>
       </header>
       <InfoSheet open={info} onClose={() => setInfo(false)} />
 
-      <main className="flex-1 overflow-y-auto px-4 pb-6">
+      <main className="flex-1 overflow-y-auto px-4 pb-24">
         {showInstallHint && (
           <Notice>
             Per non perdere i dati su iPhone, installa l'app: tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.

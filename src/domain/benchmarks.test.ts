@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseSlug, SEED_EXERCISES } from '../db/seed'
-import { BENCHMARKS, findBenchmark } from './benchmarks'
+import { BENCHMARKS, findBenchmark, rxDivisionFor, rxKgLabel } from './benchmarks'
 
 describe('benchmark', () => {
   it('usano solo esercizi del catalogo', () => {
@@ -16,5 +16,11 @@ describe('benchmark', () => {
       if (b.format === 'for_time') expect(b.scoreType).toBe('time')
       else expect(b.durationSec).toBeGreaterThan(0)
     }
+  })
+  it('carichi RX secondo il sesso indicato', () => {
+    expect(rxDivisionFor('female')).toBe('women')
+    expect(rxDivisionFor('unspecified')).toBeUndefined()
+    expect(rxKgLabel({ women: 29, men: 43 }, 'men')).toBe('43 kg')
+    expect(rxKgLabel({ women: 29, men: 43 }, undefined)).toBe('29 / 43 kg')
   })
 })

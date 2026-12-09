@@ -4,7 +4,7 @@ import { db } from '../../db/db'
 import { refreshGoals } from '../../db/actions'
 import { useCurrentMaxes, useExerciseMap, useMaxes, useSettings } from '../../db/hooks'
 import { newBase, patch, softDelete } from '../../db/repo'
-import type { Goal, GoalKind, Max, MaxConfidence, MaxSource } from '../../db/types'
+import type { Goal, GoalKind, Max, MaxConfidence, MaxSource, Sex } from '../../db/types'
 import { goalProgress } from '../../domain/goals'
 import { approxToDate, formatApproxDate, formatDuration, formatKg, localDate, parseDuration } from '../../lib/dates'
 import { Button, Card, Chip, Empty, Label, NumberInput, ProgressBar, SectionTitle, Sheet, Stepper, TextInput } from '../../ui/components'
@@ -312,6 +312,12 @@ function BodyWeightSection() {
   )
 }
 
+const SEX_OPTIONS: { id: Sex; label: string }[] = [
+  { id: 'female', label: 'Donna' },
+  { id: 'male', label: 'Uomo' },
+  { id: 'unspecified', label: 'Altro / preferisco non dirlo' },
+]
+
 function SettingsSection() {
   const s = useSettings()
   const set = (changes: Partial<typeof s>) => db.settings.put({ ...s, ...changes })
@@ -319,6 +325,17 @@ function SettingsSection() {
     <>
       <SectionTitle>Impostazioni</SectionTitle>
       <Card className="space-y-4">
+        <div>
+          <Label>Sesso (facoltativo)</Label>
+          <div className="flex flex-wrap gap-2">
+            {SEX_OPTIONS.map((o) => (
+              <Chip key={o.id} selected={s.sex === o.id} onClick={() => set(s.sex === o.id ? { sex: undefined } : { sex: o.id })}>{o.label}</Chip>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-zinc-400">
+            Serve solo per proporre i carichi RX dei benchmark CrossFit (es. Fran 29 o 43 kg). Se non lo indichi, li vedi entrambi.
+          </p>
+        </div>
         <div>
           <Label>Metodo per il massimale stimato (e1RM)</Label>
           <div className="flex gap-2">

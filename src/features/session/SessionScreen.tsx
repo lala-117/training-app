@@ -9,6 +9,7 @@ import { kgFromPercent, percentFromKg } from '../../domain/percent'
 import { formatKg } from '../../lib/dates'
 import { Button, Chip, Label, NumberInput, Stepper } from '../../ui/components'
 import { ExerciseHistorySheet } from '../history/ExerciseHistory'
+import { TimerButton } from '../timer/TimerScreen'
 import { addSet, deleteSet, restoreSet, swapSets, type NewSet } from './actions'
 import { ExercisePicker, type Pick } from './ExercisePicker'
 import { FinishSheet } from './FinishSheet'
@@ -96,10 +97,11 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
           <div className="font-semibold">{TYPE_LABEL[session.type]}</div>
           <div className="text-xs text-zinc-400">{isEditing ? 'Modifica seduta' : `In corso · ${elapsed}`}</div>
         </div>
+        {!isEditing && <TimerButton />}
         <Button variant="primary" onClick={() => setFinishing(true)}>{isEditing ? 'Salva' : 'Termina'}</Button>
       </header>
 
-      <main className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      <main className="flex-1 space-y-3 overflow-y-auto px-4 pb-24 pt-3">
         {session.type === 'crossfit' && (
           <p className="rounded-xl bg-zinc-900 p-3 text-sm text-zinc-300">
             La registrazione del WOD arriva nella prossima fase. Per ora puoi salvare la parte di forza, la durata, l'sRPE e le note.

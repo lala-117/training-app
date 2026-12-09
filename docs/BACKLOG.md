@@ -57,10 +57,15 @@ verificata per contrasto e daltonismo. Tutti i colori stanno in `src/index.css` 
 - **Modalità "Riordina"** nel blocco: frecce ↑ ↓ su ogni serie (più affidabili del
   trascinamento sul telefono).
 
-### 5. Cronometro, poi timer (EMOM ecc.) 📝 *più avanti*
+### 5. Cronometro, poi timer (EMOM ecc.) ✅
 - Prima: cronometro semplice nella seduta (start/stop, giri).
 - Poi, insieme ai WOD (Fase 2 o successiva): timer per EMOM, Tabata, AMRAP, intervalli,
   con segnale sonoro e vibrazione.
+
+**Fatto (2026-12-09, anticipato su richiesta):** pulsante **Timer** in alto in ogni scheda e nella
+seduta. Cronometro (time cap, giri), EMOM, E2MOM, "Ogni…" (es. 1:30), AMRAP, Tabata,
+lavoro/recupero; preparazione; 3-2-1 sonoro, vibrazione, schermo acceso; continua anche
+chiudendo il pannello (pastiglia in basso a destra).
 
 ### 6. Grafici solo per gli esercizi "benchmark" ✅
 **Richiesta:** i grafici attuali non piacciono. Mostrarli solo per gli esercizi di riferimento:
@@ -98,3 +103,12 @@ controllare cosa hai fatto l'ultima volta mentre ti alleni.
 **Fatto:** pulsante **Info** in alto in ogni scheda, con voci espandibili: RPE e RIR, e1RM,
 tabella RTS, massimale attuale, snatch / squat snatch, percentuali, attrezzo, volume e
 tonnellaggio, sRPE e carico, carico acuto/cronico, obiettivi, dove sono i dati.
+
+## 2026-12-09
+
+### 9. Sesso nel Profilo ✅
+Donna / Uomo / Altro o preferisco non dirlo, facoltativo. Serve solo per i carichi RX dei
+benchmark; senza indicazione si vedono entrambi.
+
+### 10. Niente obiettivi CrossFit per ora ✅
+I WOD servono a tenere traccia di cosa si fa; punteggio facoltativo.

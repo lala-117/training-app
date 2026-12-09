@@ -151,6 +151,23 @@ const ITEMS: { title: string; body: ReactNode }[] = [
     ),
   },
   {
+    title: 'Timer: EMOM, AMRAP, Tabata…',
+    body: (
+      <>
+        <ul>
+          <li><b>EMOM</b> (Every Minute On the Minute): a ogni minuto riparti; il tempo che avanza è recupero.</li>
+          <li><b>E2MOM</b>: lo stesso, ogni 2 minuti. Con <b>Ogni…</b> scegli tu l'intervallo (es. ogni 1:30).</li>
+          <li><b>AMRAP</b> (As Many Rounds/Reps As Possible): più round possibili nel tempo dato; il timer conta alla rovescia.</li>
+          <li><b>Tabata</b>: 20 secondi di lavoro e 10 di recupero, di solito 8 round.</li>
+          <li><b>Lavoro / recupero</b>: intervalli con tempi a scelta (es. 40″ / 20″).</li>
+          <li><b>Cronometro</b>: per i For Time, con time cap facoltativo e i giri.</li>
+        </ul>
+        <p>Suona 3-2-1 prima di ogni cambio, vibra e tiene lo schermo acceso. Se chiudi il pannello il timer continua: lo ritrovi nel pulsante in basso a destra.</p>
+        <p>Con lo schermo spento il telefono può sospendere l'app e i suoni: meglio lasciarlo acceso.</p>
+      </>
+    ),
+  },
+  {
     title: 'Obiettivi',
     body: (
       <>
