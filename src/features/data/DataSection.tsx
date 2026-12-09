@@ -10,7 +10,7 @@ const TABLE_LABEL: Partial<Record<PlanTable, string>> = {
   goals: 'Obiettivi',
   sessions: 'Sedute',
   setEntries: 'Serie',
-  complexes: 'Complessi',
+  complexes: 'Complex',
   workouts: 'WOD',
   wodResults: 'Risultati WOD',
   skillProgress: 'Skill sbloccate',

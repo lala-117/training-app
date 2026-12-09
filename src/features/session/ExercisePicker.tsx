@@ -71,7 +71,7 @@ export function ExercisePicker({
     .filter(Boolean) as (Exercise | Complex)[]
 
   return (
-    <Sheet open={open} onClose={onClose} title={building ? 'Nuovo complesso' : title}>
+    <Sheet open={open} onClose={onClose} title={building ? 'Nuovo complex' : title}>
       {building ? (
         <ComplexBuilder
           exercises={exercises}
@@ -102,12 +102,12 @@ export function ExercisePicker({
 
           {allowComplex && !q && (
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">Complessi</h3>
+              <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">Complex</h3>
               <div className="flex flex-wrap gap-2">
                 {complexes.map((c) => (
                   <Chip key={c.id} onClick={() => pick({ kind: 'complex', id: c.id })}>{c.name}</Chip>
                 ))}
-                <Chip onClick={() => setBuilding(true)}>+ Nuovo complesso</Chip>
+                <Chip onClick={() => setBuilding(true)}>+ Nuovo complex</Chip>
               </div>
             </div>
           )}
@@ -181,7 +181,7 @@ function ComplexBuilder({
         </div>
       )}
       <div className="space-y-2">
-          <TextInput placeholder="Cerca esercizio" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca esercizio del complesso" />
+          <TextInput placeholder="Cerca esercizio" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca esercizio del complex" />
           <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
             {filtered.map((e) => (
               <Chip key={e.id} onClick={() => { setParts([...parts, { exerciseId: e.id, reps: 1 }]); setQ('') }}>{e.name}</Chip>
@@ -190,7 +190,7 @@ function ComplexBuilder({
         </div>
       <div className="flex gap-2 pt-2">
         <Button variant="ghost" className="flex-1" onClick={onCancel}>Annulla</Button>
-        <Button variant="primary" className="flex-1" disabled={parts.length < 2} onClick={save}>Crea complesso</Button>
+        <Button variant="primary" className="flex-1" disabled={parts.length < 2} onClick={save}>Crea complex</Button>
       </div>
     </div>
   )

@@ -133,7 +133,7 @@ Dettagli sulle serie (`sets`):
 | Campo | Obbligatorio | Significato |
 |---|---|---|
 | `kg` oppure `percent` | uno dei due | con solo `percent`, i kg si calcolano dal massimale valido a quella data (serve un massimale) |
-| `reps` | sì | ripetizioni per serie (per i complessi: quante volte il complesso) |
+| `reps` | sì | ripetizioni per serie (per i complex: quante volte il complex) |
 | `sets` | no | serie identiche ripetute (default 1) |
 | `successfulReps` | no | ripetizioni riuscite (default: tutte). 0 = fallita |
 | `rpe` | no | 0-10 |
@@ -178,7 +178,7 @@ Regole:
 - Serie: usa "kg"; se nei dati c'è solo la percentuale usa "percent" (es. 80) al posto di "kg".
   Più serie uguali → un solo oggetto con "sets": N. Alzate fallite → "successfulReps": 0
   (o il numero di ripetizioni riuscite).
-- Complessi (es. 1 snatch pull + 1 snatch + 1 overhead squat) → "complex" con l'elenco dei
+- Complex (es. 1 snatch pull + 1 snatch + 1 overhead squat) → "complex" con l'elenco dei
   componenti al posto di "exercise".
 - WOD: "score.type": "time" con "time": "m:ss", oppure "rounds_reps" con "rounds" e "reps",
   oppure "load" con "kg". "rx": false se scalato. Scaling per movimento in "scaling"

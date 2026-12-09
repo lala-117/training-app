@@ -116,7 +116,7 @@ const ITEMS: { title: string; body: ReactNode }[] = [
           <li>5 × 3 a 80 kg = 15 ripetizioni;</li>
           <li>15 × 80 = 1.200 kg.</li>
         </ul>
-        <p>Le ripetizioni fallite non contano. Nei complessi conta ogni componente: 1 clean + 2 jerk a 70 kg = 3 alzate, 210 kg.</p>
+        <p>Le ripetizioni fallite non contano. Nei complex conta ogni movimento: 1 clean + 2 jerk a 70 kg = 3 alzate, 210 kg.</p>
       </>
     ),
   },
