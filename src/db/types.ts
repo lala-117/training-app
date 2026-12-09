@@ -101,6 +101,7 @@ export interface Settings {
   roundingKg: number
   weeklySessionsTarget: number
   calibrationMinSets: number
+  rxDivision?: 'women' | 'men' // categoria per i carichi RX dei benchmark (scelta dall'utente)
 }
 
 // ---------- Workout (prescrizione) ----------

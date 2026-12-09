@@ -165,11 +165,14 @@ Le **note compaiono come icona** sui punti dei grafici, così si capisce subito 
 | 2026-12-08 | Grafici solo per gli esercizi di riferimento (lista modificabile nel Profilo): e1RM nel tempo (migliore stima per seduta, media mobile sulle ultime 3, massimali reali segnati), volume settimanale con scelta serie × ripetizioni / tonnellaggio, carico settimanale sRPE | Confermato |
 | 2026-12-08 | Seduta: "Annulla" dopo l'eliminazione di una serie, modalità "Riordina" con frecce ↑↓, storico dell'esercizio consultabile; ricerca per esercizio nello Storico | Confermato |
 | 2026-12-08 | Sezione **Info** con la spiegazione di sigle e calcoli | Confermato |
+| 2026-12-09 | Fase 2 — punteggi WOD: For Time = tempo (chi va in cap conta le ripetizioni fatte e sta sempre dietro a chi finisce); AMRAP = round + ripetizioni; poi carico, ripetizioni, calorie, distanza. Miglior RX e miglior assoluto (anche scalato) sono record separati; a parità vale il risultato più vecchio | Confermato |
+| 2026-12-09 | Benchmark pronti (Fran, Grace, Isabel, Diane, Elizabeth, Amanda, Annie, Karen, Jackie, Helen, Nancy, Kelly, DT, Murph, Cindy, Mary, Chelsea) con carichi RX ufficiali in kg per donne e uomini; la categoria RX si sceglie nel Profilo. Lo stesso benchmark usa sempre lo stesso workout (anche se importato), così si vede la progressione | Confermato |
+| 2026-12-09 | Obiettivi su un WOD (tempo, round o ripetizioni) raggiunti in automatico **solo con risultati RX**, con la data della seduta | Proposto |
 
 ## Piano a fasi
 
 - **Fase 0 — Fondamenta** ✅ scheletro PWA installabile e offline, database locale, calcoli base testati (e1RM, % ↔ kg, volume, carico interno, acuto/cronico), CI, deploy Cloudflare.
 - **Fase 1 — MVP weightlifting + import** ✅: profilo (massimali con date approssimative, peso, obiettivi con barra e raggiungimento automatico, impostazioni), inserimento rapido della seduta (kg ↔ %, complessi, riuscite/fallite, RPE o "kg in più", ripeti serie, recupero e velocità facoltativi; alla fine sRPE, orari, tag, note, nuovi massimali), storico modificabile, grafici 3 e 13 con rapporto acuto/cronico, importa/esporta dati.
-- **Fase 2 — CrossFit**: WOD, scaling, punteggio, benchmark, grafico 8, obiettivi raggiunti automaticamente.
+- **Fase 2 — CrossFit** (in corso: logica dei punteggi, benchmark, salvataggio e obiettivi automatici fatti; manca la schermata): WOD, scaling, punteggio, benchmark, grafico 8, obiettivi raggiunti automaticamente.
 - **Fase 3 — Analisi e RPE** (chiude l'MVP): grafici 1 e 2, calibrazione RPE e scheda "Il tuo RPE", note come icone sui grafici.
 - **Fase 4 — Skill e altri grafici**; **Fase 5 — Avanzato** (potenza, bike erg, radar, sessione di calibrazione); poi coach, gruppi, VBT, questionario mattutino.
