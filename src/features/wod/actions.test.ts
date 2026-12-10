@@ -88,3 +88,13 @@ describe('obiettivi', () => {
     expect((await database.goals.toArray())[0]!.achievedAt).toBe('2026-05-10')
   })
 })
+
+describe('esercizi nuovi dal WOD scritto', () => {
+  it('crea l\'esercizio una volta sola', async () => {
+    const { database } = await setup()
+    const { ensureExercise } = await import('./actions')
+    const id = await ensureExercise('Devil Press', database)
+    expect(await ensureExercise('devil press', database)).toBe(id)
+    expect(await database.exercises.get(id)).toMatchObject({ name: 'devil press', category: 'other', global: false })
+  })
+})

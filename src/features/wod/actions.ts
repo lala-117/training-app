@@ -6,7 +6,7 @@ import { refreshGoals } from '../../db/actions'
 import { db as defaultDb, type TrainingDb } from '../../db/db'
 import { newBase, nowIso } from '../../db/repo'
 import { exerciseSlug } from '../../db/seed'
-import { LOCAL_OWNER, type BandColor, type Workout, type WorkoutItem, type WodFormat, type WodResult, type WodResultItem } from '../../db/types'
+import { LOCAL_OWNER, type BandColor, type Exercise, type Workout, type WorkoutItem, type WodFormat, type WodResult, type WodResultItem } from '../../db/types'
 import { findBenchmark, rxKgLabel, type RxDivision } from '../../domain/benchmarks'
 import { localDate } from '../../lib/dates'
 import type { Score } from '../../domain/wod'
@@ -64,6 +64,18 @@ export async function ensureBenchmarkWorkout(name: string, division: RxDivision 
         : {}),
     })),
   }, database)
+}
+
+/** Id dell'esercizio con questo nome; se non esiste lo crea (esercizio personale, categoria "altro"). */
+export async function ensureExercise(name: string, database: TrainingDb = defaultDb): Promise<string> {
+  const id = `x-${exerciseSlug(name)}`
+  const existing = await database.exercises.get(id)
+  if (existing && !existing.deletedAt) return id
+  const ex: Exercise = {
+    ...newBase(id), name: name.trim().toLowerCase(), category: 'other', isOlympic: false, units: ['kg', 'reps'], global: false,
+  }
+  await database.exercises.put(ex)
+  return id
 }
 
 export interface ScalingInput {

@@ -1,14 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { db } from '../../db/db'
-import { useExerciseMap, useSettings } from '../../db/hooks'
+import { useExerciseMap, useExercises, useSettings } from '../../db/hooks'
+import { exerciseSlug, SEED_EXERCISES } from '../../db/seed'
 import type { WodFormat } from '../../db/types'
 import { BENCHMARKS, rxDivisionFor, rxKgLabel } from '../../domain/benchmarks'
 import { formatClock } from '../../domain/timer'
 import { parseDuration } from '../../lib/dates'
-import { Button, Chip, Label, NumberInput, Sheet, Stepper, TextInput } from '../../ui/components'
+import { Button, Label, Sheet, Stepper, TextArea, TextInput } from '../../ui/components'
 import { ExercisePicker } from '../session/ExercisePicker'
-import { createWorkout, ensureBenchmarkWorkout, saveWodResult } from './actions'
+import { createWorkout, ensureBenchmarkWorkout, ensureExercise, saveWodResult } from './actions'
+import { describeMove, makeLookup, parseWodText } from './wodText'
+
+const ALIASES = new Map(SEED_EXERCISES.map((e) => [exerciseSlug(e.name), e.aliases ?? []]))
 import { defaultScoreType, describeWorkout } from './wodFormat'
 
 /** Tipo di lavoro scelto per primo. 'every' = EMOM con intervallo a scelta; 'strength' = serie × ripetizioni. */
@@ -24,8 +28,6 @@ const KINDS: { id: Kind; label: string; hint: string }[] = [
   { id: 'chipper', label: 'Chipper', hint: 'lista lunga, una volta' },
 ]
 
-type Unit = 'reps' | 'm' | 'cal'
-interface Movement { exerciseId: string; qty: number | null; unit: Unit; kg: number | null; note: string }
 
 function ClockField({ label, value, onChange }: { label: string; value: number; onChange: (s: number) => void }) {
   const [text, setText] = useState(value ? formatClock(value * 1000) : '')
@@ -48,6 +50,8 @@ export function WodBuilder({ sessionId, open, onClose, onStrength }: {
   const settings = useSettings()
   const exMap = useExerciseMap()
   const division = rxDivisionFor(settings.sex)
+  const exercises = useExercises()
+  const lookup = useMemo(() => makeLookup(exercises.map((e) => ({ id: e.id, name: e.name, aliases: ALIASES.get(e.id) ?? [] }))), [exercises])
 
   // parametri
   const [title, setTitle] = useState('')
@@ -57,7 +61,7 @@ export function WodBuilder({ sessionId, open, onClose, onStrength }: {
   const [every, setEvery] = useState(120)
   const [work, setWork] = useState(40)
   const [rest, setRest] = useState(20)
-  const [moves, setMoves] = useState<Movement[]>([])
+  const [text, setText] = useState('')
   const [picking, setPicking] = useState(false)
   const [saving, setSaving] = useState(false)
 
@@ -66,7 +70,7 @@ export function WodBuilder({ sessionId, open, onClose, onStrength }: {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 30), [])
 
   function reset() {
-    setStep('type'); setTitle(''); setRounds(1); setMinutes(12); setCapMin(0); setEvery(120); setWork(40); setRest(20); setMoves([])
+    setStep('type'); setTitle(''); setRounds(1); setMinutes(12); setCapMin(0); setEvery(120); setWork(40); setRest(20); setText('')
   }
   function close() { reset(); onClose() }
 
@@ -91,29 +95,30 @@ export function WodBuilder({ sessionId, open, onClose, onStrength }: {
     close()
   }
 
+  const moves = parseWodText(text, lookup)
+
   async function save() {
     if (!moves.length) return
     setSaving(true)
     try {
-      const id = await createWorkout({
-        title: title.trim() || describeWorkout(shape),
-        ...shape,
-        items: moves.map((m) => ({
-          exerciseId: m.exerciseId,
-          ...(m.qty !== null && m.unit === 'reps' ? { reps: m.qty } : {}),
-          ...(m.qty !== null && m.unit === 'm' ? { distanceM: m.qty } : {}),
-          ...(m.qty !== null && m.unit === 'cal' ? { calories: m.qty } : {}),
-          ...(m.kg !== null ? { kg: m.kg } : {}),
-          ...(m.note.trim() ? { note: m.note.trim() } : {}),
-        })),
-      })
+      const items = []
+      for (const m of moves) {
+        items.push({
+          exerciseId: m.exerciseId ?? await ensureExercise(m.name),
+          ...(m.reps !== undefined ? { reps: m.reps } : {}),
+          ...(m.distanceM !== undefined ? { distanceM: m.distanceM } : {}),
+          ...(m.calories !== undefined ? { calories: m.calories } : {}),
+          ...(m.kg !== undefined ? { kg: m.kg } : {}),
+          ...(m.note ? { note: m.note } : {}),
+        })
+      }
+      const id = await createWorkout({ title: title.trim() || describeWorkout(shape), ...shape, items })
       await addExisting(id, format)
     } finally {
       setSaving(false)
     }
   }
 
-  const update = (i: number, ch: Partial<Movement>) => setMoves(moves.map((m, j) => (j === i ? { ...m, ...ch } : m)))
 
   const sheetTitle = step === 'type' ? 'Tipo di lavoro' : step === 'benchmark' ? 'Benchmark' : step === 'saved' ? 'WOD già fatti' : KINDS.find((k) => k.id === kind)!.label
 
@@ -200,29 +205,27 @@ export function WodBuilder({ sessionId, open, onClose, onStrength }: {
           </div>
 
           <div>
-            <Label>Esercizi</Label>
-            {moves.length === 0 && <p className="mb-2 text-sm text-zinc-400">Aggiungi gli esercizi del WOD.</p>}
-            <ul className="space-y-2">
-              {moves.map((m, i) => (
-                <li key={i} className="space-y-2 rounded-xl bg-zinc-800/60 p-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium">{exMap.get(m.exerciseId)?.name ?? m.exerciseId}</span>
-                    <Button variant="ghost" className="min-h-9 px-2 text-zinc-400" aria-label="Togli esercizio" onClick={() => setMoves(moves.filter((_, j) => j !== i))}>✕</Button>
-                  </div>
-                  <div className="flex items-end gap-2">
-                    <div className="w-20"><NumberInput value={m.qty} onChange={(v) => update(i, { qty: v })} step="int" placeholder="n." aria-label="Quantità" /></div>
-                    <div className="flex gap-1">
-                      {(['reps', 'm', 'cal'] as Unit[]).map((u) => (
-                        <Chip key={u} selected={m.unit === u} onClick={() => update(i, { unit: u })} className="px-2 text-xs">{u === 'reps' ? 'rip' : u}</Chip>
-                      ))}
-                    </div>
-                    <div className="w-20"><NumberInput value={m.kg} onChange={(v) => update(i, { kg: v })} placeholder="kg" aria-label="Kg" /></div>
-                  </div>
-                  <TextInput value={m.note} onChange={(e) => update(i, { note: e.target.value })} placeholder="Nota (es. 21-15-9, box 60 cm)" aria-label="Nota" />
-                </li>
-              ))}
-            </ul>
-            <Button className="mt-2 w-full" onClick={() => setPicking(true)}>+ Esercizio</Button>
+            <Label>Esercizi (uno per riga, come sulla lavagna)</Label>
+            <TextArea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={5}
+              aria-label="Esercizi del WOD"
+              placeholder={'10 burpee\n15 cal row\n20 wall ball 6 kg\n21-15-9 thruster @ 29'}
+              className="text-base"
+            />
+            {moves.length > 0 && (
+              <ul className="mt-2 space-y-1 text-sm" aria-label="Esercizi riconosciuti">
+                {moves.map((m, i) => (
+                  <li key={i} className="flex items-baseline gap-2">
+                    <span className={m.exerciseId ? 'text-accent-400' : 'text-accent2-300'}>{m.exerciseId ? '✓' : '+'}</span>
+                    <span>{describeMove(m, m.exerciseId ? exMap.get(m.exerciseId)?.name ?? m.name : m.name)}</span>
+                    {!m.exerciseId && <span className="text-xs text-zinc-400">nuovo esercizio</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button className="mt-2 w-full" onClick={() => setPicking(true)}>Cerca un esercizio</Button>
           </div>
 
           <div>
@@ -238,7 +241,7 @@ export function WodBuilder({ sessionId, open, onClose, onStrength }: {
             open={picking}
             title="Esercizio del WOD"
             onClose={() => setPicking(false)}
-            onPick={(p) => setMoves([...moves, { exerciseId: p.id, qty: null, unit: 'reps', kg: null, note: '' }])}
+            onPick={(p) => setText((t) => `${t.trimEnd()}${t.trim() ? '\n' : ''}${exMap.get(p.id)?.name ?? p.id} `)}
           />
         </div>
       )}

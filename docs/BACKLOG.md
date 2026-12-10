@@ -119,3 +119,8 @@ I WOD servono a tenere traccia di cosa si fa; punteggio facoltativo.
 "+ Aggiungi" nella seduta CrossFit: For Time, AMRAP, EMOM, E2MOM / Ogni…, Tabata, Intervalli,
 Chipper, Serie (forza); poi parametri (minuti, round, intervallo, time cap) ed esercizi.
 Anche Benchmark e WOD già fatti. Pulsante "▶ Timer" sul WOD con il timer già impostato.
+
+### 12. WOD scritto come sulla lavagna ✅
+Compilare un campo per ogni esercizio era scomodo: ora gli esercizi si scrivono in un unico
+campo di testo, una riga per esercizio (o separati da virgola), e l'app mostra cosa ha
+riconosciuto (✓ esercizio noto, + esercizio nuovo che verrà creato).
