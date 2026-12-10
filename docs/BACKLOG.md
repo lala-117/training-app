@@ -112,3 +112,10 @@ benchmark; senza indicazione si vedono entrambi.
 
 ### 10. Niente obiettivi CrossFit per ora ✅
 I WOD servono a tenere traccia di cosa si fa; punteggio facoltativo.
+
+## 2026-12-10
+
+### 11. CrossFit: prima il tipo di lavoro, poi gli esercizi ✅
+"+ Aggiungi" nella seduta CrossFit: For Time, AMRAP, EMOM, E2MOM / Ogni…, Tabata, Intervalli,
+Chipper, Serie (forza); poi parametri (minuti, round, intervallo, time cap) ed esercizi.
+Anche Benchmark e WOD già fatti. Pulsante "▶ Timer" sul WOD con il timer già impostato.

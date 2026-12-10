@@ -26,7 +26,7 @@ export function HistoryScreen({ onOpenSession }: { onOpenSession: (id: string) =
         minutes,
         load: s.sessionRpe !== null && minutes !== null ? sessionLoad(s.sessionRpe, minutes) : null,
         volume: totalVolume(toVolumeEntries(mine, data.attempts, data.complexMap, () => date)),
-        exercises: exIds.map((id) => exMap.get(id)?.name ?? id),
+        exercises: [...(data.wodTitlesBySession.get(s.id) ?? []), ...exIds.map((id) => exMap.get(id)?.name ?? id)],
         nSets: mine.length,
       }
     })

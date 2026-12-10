@@ -10,6 +10,8 @@ import { formatKg } from '../../lib/dates'
 import { Button, Chip, Label, NumberInput, Stepper } from '../../ui/components'
 import { ExerciseHistorySheet } from '../history/ExerciseHistory'
 import { TimerButton } from '../timer/TimerScreen'
+import { WodBuilder } from '../wod/WodBuilder'
+import { WodCard } from '../wod/WodCard'
 import { addSet, deleteSet, restoreSet, swapSets, type NewSet } from './actions'
 import { ExercisePicker, type Pick } from './ExercisePicker'
 import { FinishSheet } from './FinishSheet'
@@ -54,6 +56,11 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
   const [pending, setPending] = useState<string | null>(null)
   const [active, setActive] = useState<number | null>(null) // null = ultimo blocco
   const [picking, setPicking] = useState(false)
+  const [building, setBuilding] = useState(false)
+  const wods = useLiveQuery(
+    async () => (await db.wodResults.where('sessionId').equals(sessionId).toArray()).filter((r) => !r.deletedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    [sessionId],
+  ) ?? []
   const [finishing, setFinishing] = useState(false)
   const [undo, setUndo] = useState<{ setId: string; text: string } | null>(null)
   const [historyFor, setHistoryFor] = useState<string | null>(null)
@@ -83,6 +90,7 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
 
   if (!session) return null
   const isEditing = Boolean(session.endedAt)
+  const hasWod = session.type !== 'weightlifting'
 
   async function onDelete(set: SetEntry) {
     await deleteSet(set.id)
@@ -102,13 +110,10 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
       </header>
 
       <main className="flex-1 space-y-3 overflow-y-auto px-4 pb-24 pt-3">
-        {session.type === 'crossfit' && (
-          <p className="rounded-xl bg-zinc-900 p-3 text-sm text-zinc-300">
-            La registrazione del WOD arriva nella prossima fase. Per ora puoi salvare la parte di forza, la durata, l'sRPE e le note.
+        {blocks.length === 0 && wods.length === 0 && (
+          <p className="py-6 text-center text-sm text-zinc-400">
+            {hasWod ? 'Aggiungi il primo lavoro: scegli il tipo (AMRAP, For Time, EMOM, serie…) e poi gli esercizi.' : 'Aggiungi il primo esercizio per iniziare.'}
           </p>
-        )}
-        {blocks.length === 0 && (
-          <p className="py-6 text-center text-sm text-zinc-400">Aggiungi il primo esercizio per iniziare.</p>
         )}
         {blocks.map((b, i) => (
           <Block
@@ -125,8 +130,12 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
             onHistory={setHistoryFor}
           />
         ))}
-        <Button className="w-full" onClick={() => setPicking(true)}>+ Esercizio</Button>
+        {wods.map((r) => <WodCard key={r.id} result={r} />)}
+        {hasWod
+          ? <Button className="w-full" onClick={() => setBuilding(true)}>+ Aggiungi</Button>
+          : <Button className="w-full" onClick={() => setPicking(true)}>+ Esercizio</Button>}
       </main>
+      {hasWod && <WodBuilder sessionId={sessionId} open={building} onClose={() => setBuilding(false)} onStrength={() => setPicking(true)} />}
 
       {undo && (
         <div role="status" className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 px-4">

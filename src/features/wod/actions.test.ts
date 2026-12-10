@@ -26,6 +26,14 @@ describe('WOD', () => {
     expect((await database.workouts.get(id))?.isBenchmark).toBe(true)
   })
 
+  it('benchmark senza categoria: entrambi i carichi nella nota', async () => {
+    const { database } = await setup()
+    const id = await ensureBenchmarkWorkout('Grace', undefined, database)
+    const [it] = await database.workoutItems.where('workoutId').equals(id).toArray()
+    expect(it).toMatchObject({ reps: 30, note: 'RX 43 / 61 kg' })
+    expect(it!.kg).toBeUndefined()
+  })
+
   it('risultato: salva, sostituisce senza lasciare campi vecchi, collega la seduta', async () => {
     const { database, session } = await setup()
     const w = await ensureBenchmarkWorkout('Fran', 'women', database)

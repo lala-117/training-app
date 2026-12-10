@@ -7,7 +7,7 @@ import { db as defaultDb, type TrainingDb } from '../../db/db'
 import { newBase, nowIso } from '../../db/repo'
 import { exerciseSlug } from '../../db/seed'
 import { LOCAL_OWNER, type BandColor, type Workout, type WorkoutItem, type WodFormat, type WodResult, type WodResultItem } from '../../db/types'
-import { findBenchmark, type RxDivision } from '../../domain/benchmarks'
+import { findBenchmark, rxKgLabel, type RxDivision } from '../../domain/benchmarks'
 import { localDate } from '../../lib/dates'
 import type { Score } from '../../domain/wod'
 
@@ -19,6 +19,7 @@ export interface WorkoutInput {
   durationSec?: number
   rounds?: number
   intervalSec?: number
+  restSec?: number
   benchmarkName?: string
   items: { exerciseId: string; reps?: number; kg?: number; distanceM?: number; calories?: number; note?: string }[]
 }
@@ -57,7 +58,10 @@ export async function ensureBenchmarkWorkout(name: string, division: RxDivision 
       ...(m.reps !== undefined ? { reps: m.reps } : {}),
       ...(m.distanceM !== undefined ? { distanceM: m.distanceM } : {}),
       ...(m.kg && division ? { kg: m.kg[division] } : {}),
-      ...(m.note ? { note: m.note } : {}),
+      // senza categoria: entrambi i carichi RX nella nota (es. "21-15-9 · RX 29 / 43 kg")
+      ...(m.note || (m.kg && !division)
+        ? { note: [m.note, m.kg && !division ? `RX ${rxKgLabel(m.kg, undefined)}` : ''].filter(Boolean).join(' · ') }
+        : {}),
     })),
   }, database)
 }

@@ -121,7 +121,8 @@ export interface Workout extends Base {
   timeCapSec?: number
   durationSec?: number
   rounds?: number
-  intervalSec?: number
+  intervalSec?: number // EMOM/E2MOM/"ogni": durata di ogni intervallo; Intervalli: lavoro
+  restSec?: number // Intervalli: recupero
   isBenchmark: boolean
   benchmarkName?: string // "Fran", "Cindy"…
 }

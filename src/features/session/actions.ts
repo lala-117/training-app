@@ -96,7 +96,11 @@ export async function finishSession(sessionId: string, f: FinishInput): Promise<
 }
 
 export async function deleteSession(sessionId: string): Promise<void> {
-  await db.transaction('rw', db.sessions, db.setEntries, db.attempts, async () => {
+  await db.transaction('rw', [db.sessions, db.setEntries, db.attempts, db.wodResults, db.wodResultItems], async () => {
+    for (const r of await db.wodResults.where('sessionId').equals(sessionId).toArray()) {
+      await softDelete(db.wodResults, r.id)
+      for (const it of await db.wodResultItems.where('wodResultId').equals(r.id).toArray()) await softDelete(db.wodResultItems, it.id)
+    }
     for (const s of await db.setEntries.where('sessionId').equals(sessionId).toArray()) {
       await softDelete(db.setEntries, s.id)
       for (const a of await db.attempts.where('setId').equals(s.id).toArray()) await softDelete(db.attempts, a.id)
