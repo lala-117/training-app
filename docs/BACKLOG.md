@@ -140,3 +140,9 @@ Il pulsante **snatch** comprende tutte le varianti (power, squat, hang, block…
 "Variante" permette di specializzare. Stessa cosa per clean e jerk.
 
 ### 16. Massimale a gradini nel grafico e1RM ✅
+
+### 17. Riuscite in % sui tentativi ✅
+I grafici per fascia mostrano di default le riuscite in percentuale sui tentativi (sopra la barra
+quanti tentativi); "Numero di alzate" torna ai conteggi. Il tooltip dice "3 su 4 (75%)".
+
+### 18. Varianti: niente "snatch" ripetuto, squat snatch sempre presente ✅

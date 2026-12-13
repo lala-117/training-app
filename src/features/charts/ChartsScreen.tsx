@@ -13,7 +13,7 @@ import { baseOption, CHART, EChart, type ChartOption } from './EChart'
 
 const WEEKS = 12
 
-interface TipParam { axisValueLabel: string; seriesName: string; value: number | null; seriesIndex: number }
+interface TipParam { axisValueLabel: string; seriesName: string; value: number | null; seriesIndex: number; dataIndex: number }
 
 /** Tooltip con testo sempre "escapato" e classi CSS (niente stili inline). */
 function tooltip(unit: string, titlePrefix = 'Settimana del ') {
@@ -68,6 +68,7 @@ export function ChartsScreen() {
   const [variant, setVariant] = useState<string | null>(null) // variante scelta dentro la famiglia
   const [period, setPeriod] = useState<Period>('6m')
   const [zoneId, setZoneId] = useState('80')
+  const [zoneView, setZoneView] = useState<'pct' | 'count'>('pct')
   const [volumeMode, setVolumeMode] = useState<VolumeMode>('reps')
   const [volumeAll, setVolumeAll] = useState(false)
   const today = new Date()
@@ -99,7 +100,12 @@ export function ChartsScreen() {
 
   const top = chosen && options.some((o) => o.id === chosen) ? chosen : options[0]?.id ?? null
   const family = LIFT_FAMILIES.find((f) => f.id === top)
-  const variants = family ? family.members.filter((m) => withData.has(m) && exMap.has(m)) : []
+  // Varianti sempre tutte visibili (squat, power, hang…). Lo snatch "generico" (ricezione non
+  // indicata) non si ripete: compare come "non specificata" solo se ha dati.
+  const variants = family
+    ? family.members.filter((m) => exMap.has(m) && (m !== family.parent || withData.has(m)))
+      .sort((x, y) => Number(x === family.parent) - Number(y === family.parent))
+    : []
   const selection = family && variant && variants.includes(variant) ? variant : top
   const members = selection ? membersOf(selection) : []
   // e1RM: un solo esercizio (per la famiglia intera si usa il genitore, es. snatch)
@@ -156,25 +162,55 @@ export function ChartsScreen() {
     return last ? [{ xAxis: b.label, label: `max ${fmt(last.kg)}` }] : []
   })
   const monthLabels = months.map((m) => m.label)
-  const stacked = (name2: string, values: number[], color: string, top2: boolean) => ({
+  const stacked = (name2: string, values: (number | null)[], color: string, top2: boolean) => ({
     name: name2, type: 'bar', stack: 'tot', data: values, barMaxWidth: 26,
     itemStyle: { color, borderRadius: top2 ? [4, 4, 0, 0] : 0 },
   })
+  const asPct = zoneView === 'pct'
+  /** In "%" le barre arrivano al 100% dei tentativi; sopra la barra il numero di tentativi. */
+  const zoneBars = (ok: number[], failed: number[]) => {
+    const tot = ok.map((v, i) => v + failed[i]!)
+    const val = (v: number, i: number) => (tot[i] ? (asPct ? Math.round((v / tot[i]!) * 1000) / 10 : v) : null)
+    const top = stacked('Fallite', failed.map(val), CHART.series2, true)
+    return [
+      stacked('Riuscite', ok.map(val), CHART.series1, false),
+      asPct
+        ? { ...top, label: { show: true, position: 'top', color: CHART.ink2, fontSize: 10, formatter: (p: { dataIndex: number }) => (tot[p.dataIndex] ? `${tot[p.dataIndex]}` : '') } }
+        : top,
+    ]
+  }
+  // il tooltip mostra sempre entrambi: "3 su 4 (75%)"
+  const zoneTip = (ok: number[], failed: number[], titlePrefix: string) => (params: TipParam | TipParam[]) => {
+    const p = Array.isArray(params) ? params[0] : params
+    const i = p?.dataIndex ?? 0
+    const tot = ok[i]! + failed[i]!
+    const title = `<span class="tip-title">${escapeHtml(titlePrefix)}${escapeHtml(p?.axisValueLabel)}</span>`
+    if (!tot) return `${title}<span class="tip-row">Nessuna alzata</span>`
+    const pct = (v: number) => `${Math.round((v / tot) * 100)}%`
+    return title
+      + `<span class="tip-row"><span class="tip-dot s1"></span>Riuscite: <b>${ok[i]} su ${tot}</b> (${pct(ok[i]!)})</span>`
+      + `<span class="tip-row"><span class="tip-dot s2"></span>Fallite: <b>${failed[i]}</b> (${pct(failed[i]!)})</span>`
+  }
+  const pctAxis = asPct ? { yAxis: { ...(baseOption([]).yAxis as object), max: 100, axisLabel: { color: CHART.ink2, fontSize: 11, formatter: '{value}%' } } } : {}
+  const sumOk = summary.map((z) => z.ok)
+  const sumFailed = summary.map((z) => z.failed)
   const zonesOption: ChartOption = {
     ...baseOption(summary.map((z) => z.zone.label)),
+    ...pctAxis,
     grid: { left: 8, right: 8, top: 36, bottom: 4, containLabel: true },
     legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 8, textStyle: { color: CHART.ink2, fontSize: 11 }, data: ['Riuscite', 'Fallite'] },
-    tooltip: { ...(baseOption(monthLabels).tooltip as object), formatter: tooltip('', '') },
-    series: [stacked('Riuscite', summary.map((z) => z.ok), CHART.series1, false), stacked('Fallite', summary.map((z) => z.failed), CHART.series2, true)],
+    tooltip: { ...(baseOption(monthLabels).tooltip as object), formatter: zoneTip(sumOk, sumFailed, 'Fascia ') },
+    series: zoneBars(sumOk, sumFailed),
   }
   const timelineOption: ChartOption = {
     ...baseOption(monthLabels),
     grid: { left: 8, right: 8, top: 36, bottom: 4, containLabel: true },
     legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 8, textStyle: { color: CHART.ink2, fontSize: 11 }, data: ['Riuscite', 'Fallite'] },
-    tooltip: { ...(baseOption(monthLabels).tooltip as object), formatter: tooltip('', 'Mese: ') },
+    ...pctAxis,
+    tooltip: { ...(baseOption(monthLabels).tooltip as object), formatter: zoneTip(timeline.ok, timeline.failed, 'Mese: ') },
     series: [
       {
-        ...stacked('Riuscite', timeline.ok, CHART.series1, false),
+        ...zoneBars(timeline.ok, timeline.failed)[0],
         markLine: {
           silent: true, symbol: 'none',
           lineStyle: { color: CHART.ink2, type: 'dashed', width: 1 },
@@ -182,7 +218,7 @@ export function ChartsScreen() {
           data: maxMarks.map((m) => ({ xAxis: m.xAxis, label: m.label })),
         },
       },
-      stacked('Fallite', timeline.failed, CHART.series2, true),
+      zoneBars(timeline.ok, timeline.failed)[1],
     ],
   }
   const zoneTotal = zoneLifts.length
@@ -282,11 +318,11 @@ export function ChartsScreen() {
           <Chip key={o.id} selected={top === o.id} onClick={() => { setChosen(o.id); setVariant(null) }} className="shrink-0">{o.label}</Chip>
         ))}
       </div>
-      {family && variants.length > 1 && (
+      {family && variants.length > 0 && (
         <div className="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Variante">
           <Chip selected={selection === family.id} onClick={() => setVariant(null)} className="min-h-8 shrink-0 text-xs">Tutte</Chip>
           {variants.map((v) => (
-            <Chip key={v} selected={selection === v} onClick={() => setVariant(v)} className="min-h-8 shrink-0 text-xs">{exMap.get(v)?.name ?? v}</Chip>
+            <Chip key={v} selected={selection === v} onClick={() => setVariant(v)} className="min-h-8 shrink-0 text-xs">{v === family.parent ? 'non specificata' : exMap.get(v)?.name ?? v}</Chip>
           ))}
         </div>
       )}
@@ -296,10 +332,15 @@ export function ChartsScreen() {
         <div className="flex flex-wrap gap-1" role="group" aria-label="Periodo">
           {PERIODS.map((p) => <Chip key={p.id} selected={period === p.id} onClick={() => setPeriod(p.id)} className="min-h-8 px-2 text-xs">{p.label}</Chip>)}
         </div>
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Mostra">
+          <Chip selected={asPct} onClick={() => setZoneView('pct')} className="min-h-8 px-2 text-xs">% sui tentativi</Chip>
+          <Chip selected={!asPct} onClick={() => setZoneView('count')} className="min-h-8 px-2 text-xs">Numero di alzate</Chip>
+        </div>
         {zoneTotal > 0 ? (
           <>
             <h3 className="text-sm font-medium">{selName} · % del massimale di {exMap.get(baseId ?? '')?.name ?? '—'} valido in quel giorno</h3>
-            <EChart option={zonesOption} label={`Alzate riuscite e fallite per fascia di intensità, ${selName}`} height={200} />
+            {asPct && <p className="text-xs text-zinc-400">Parte viola = riuscite su 100% dei tentativi; il numero sopra è quanti tentativi.</p>}
+            <EChart option={zonesOption} label={`Alzate riuscite e fallite per fascia di intensità${asPct ? ' in percentuale sui tentativi' : ''}, ${selName}`} height={200} />
             <DataTable
               headers={['Fascia', 'Riuscite', 'Fallite', '% riuscita']}
               rows={summary.map((z) => [z.zone.label, String(z.ok), String(z.failed), z.ok + z.failed ? `${Math.round((z.ok / (z.ok + z.failed)) * 100)}%` : '—'])}
@@ -313,8 +354,8 @@ export function ChartsScreen() {
             <h3 className="text-sm font-medium">{zone.label} per mese{maxMarks.length ? ' · linee tratteggiate = nuovo massimale' : ''}</h3>
             <EChart option={timelineOption} label={`Alzate al ${zone.label} per mese, ${selName}, con i cambi di massimale`} height={200} />
             <DataTable
-              headers={['Mese', 'Riuscite', 'Fallite', 'Massimale']}
-              rows={months.map((m, i) => [m.label, String(timeline.ok[i]), String(timeline.failed[i]), maxMarks.find((x) => x.xAxis === m.label)?.label.replace('max ', '') ?? ''])}
+              headers={['Mese', 'Riuscite', 'Fallite', '% riuscita', 'Massimale']}
+              rows={months.map((m, i) => [m.label, String(timeline.ok[i]), String(timeline.failed[i]), timeline.ok[i]! + timeline.failed[i]! ? `${Math.round((timeline.ok[i]! / (timeline.ok[i]! + timeline.failed[i]!)) * 100)}%` : '—', maxMarks.find((x) => x.xAxis === m.label)?.label.replace('max ', '') ?? ''])}
             />
           </>
         ) : (
