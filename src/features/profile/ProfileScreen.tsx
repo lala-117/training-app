@@ -4,7 +4,7 @@ import { db } from '../../db/db'
 import { refreshGoals } from '../../db/actions'
 import { useCurrentMaxes, useExerciseMap, useMaxes, useSettings } from '../../db/hooks'
 import { newBase, patch, softDelete } from '../../db/repo'
-import type { Goal, GoalKind, Max, MaxConfidence, MaxSource } from '../../db/types'
+import type { Goal, GoalKind, Max, MaxConfidence, MaxSource, Sex } from '../../db/types'
 import { goalProgress } from '../../domain/goals'
 import { approxToDate, formatApproxDate, formatDuration, formatKg, localDate, parseDuration } from '../../lib/dates'
 import { Button, Card, Chip, Empty, Label, NumberInput, ProgressBar, SectionTitle, Sheet, Stepper, TextInput } from '../../ui/components'
@@ -191,7 +191,7 @@ function GoalsSection() {
                   onClick={() => confirm('Eliminare questo obiettivo?') && softDelete(db.goals, g.id)}>✕</Button>
               </div>
               {g.achievedAt ? (
-                <div className="mt-1 text-sm font-medium text-emerald-400">✓ Raggiunto il {formatApproxDate(g.achievedAt)}</div>
+                <div className="mt-1 text-sm font-medium text-accent-400">✓ Raggiunto il {formatApproxDate(g.achievedAt)}</div>
               ) : progress !== null ? (
                 <div className="mt-2"><ProgressBar value={progress} /></div>
               ) : (
@@ -312,6 +312,12 @@ function BodyWeightSection() {
   )
 }
 
+const SEX_OPTIONS: { id: Sex; label: string }[] = [
+  { id: 'female', label: 'Donna' },
+  { id: 'male', label: 'Uomo' },
+  { id: 'unspecified', label: 'Altro / preferisco non dirlo' },
+]
+
 function SettingsSection() {
   const s = useSettings()
   const set = (changes: Partial<typeof s>) => db.settings.put({ ...s, ...changes })
@@ -319,6 +325,17 @@ function SettingsSection() {
     <>
       <SectionTitle>Impostazioni</SectionTitle>
       <Card className="space-y-4">
+        <div>
+          <Label>Sesso (facoltativo)</Label>
+          <div className="flex flex-wrap gap-2">
+            {SEX_OPTIONS.map((o) => (
+              <Chip key={o.id} selected={s.sex === o.id} onClick={() => set(s.sex === o.id ? { sex: undefined } : { sex: o.id })}>{o.label}</Chip>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-zinc-400">
+            Facoltativo, resta solo su questo telefono.
+          </p>
+        </div>
         <div>
           <Label>Metodo per il massimale stimato (e1RM)</Label>
           <div className="flex gap-2">
@@ -334,11 +351,37 @@ function SettingsSection() {
             ))}
           </div>
         </div>
+        <ChartExercises ids={s.chartExerciseIds} onChange={(ids) => set({ chartExerciseIds: ids })} />
         <div className="flex items-center justify-between">
           <span className="text-sm">Sedute a settimana (obiettivo)</span>
           <Stepper label="Sedute a settimana" min={1} max={14} value={s.weeklySessionsTarget} onChange={(v) => set({ weeklySessionsTarget: v })} />
         </div>
       </Card>
     </>
+  )
+}
+
+/** Esercizi di riferimento mostrati nei grafici. */
+function ChartExercises({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
+  const exMap = useExerciseMap()
+  const [picking, setPicking] = useState(false)
+  return (
+    <div>
+      <Label>Esercizi nei grafici</Label>
+      <div className="flex flex-wrap gap-2">
+        {ids.filter((id) => exMap.has(id)).map((id) => (
+          <Chip key={id} selected onClick={() => onChange(ids.filter((x) => x !== id))} aria-label={`Togli ${exMap.get(id)?.name} dai grafici`}>
+            {exMap.get(id)?.name} ✕
+          </Chip>
+        ))}
+        <Chip onClick={() => setPicking(true)}>+ Aggiungi</Chip>
+      </div>
+      <ExercisePicker
+        open={picking}
+        title="Aggiungi ai grafici"
+        onClose={() => setPicking(false)}
+        onPick={(p) => !ids.includes(p.id) && onChange([...ids, p.id])}
+      />
+    </div>
   )
 }

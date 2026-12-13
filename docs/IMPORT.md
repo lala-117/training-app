@@ -23,7 +23,7 @@ considerato un elemento nuovo. In quel caso elimina prima la vecchia seduta dall
 ## Regole del formato
 
 - **Esercizi per nome, in inglese**: `snatch`, `clean`, `clean & jerk`, `jerk`, `split jerk`,
-  `power snatch`, `back squat`, `front squat`, `overhead squat`, `snatch pull`, `clean pull`,
+  `squat snatch`, `squat clean`, `power snatch`, `back squat`, `front squat`, `overhead squat`, `snatch pull`, `clean pull`,
   `push press`, `strict press`, `deadlift`, `pull-up`, `toes-to-bar`, `thruster`, `wall ball`…
   Alcuni nomi italiani vengono convertiti automaticamente (es. "strappo" → `snatch`,
   "girata" → `clean`, "slancio" → `clean & jerk`), ma è meglio usare quelli inglesi.
@@ -74,6 +74,8 @@ Tutte le sezioni sono facoltative tranne `format` e `version`.
       "type": "weightlifting",   // weightlifting | crossfit | other (se manca viene dedotto)
       "sessionRpe": 7,           // 0-10
       "notes": "testo libero",
+      "didWod": true,            // facoltativo: quel giorno hai woddato
+      "wodNote": "AMRAP 12' wall ball e burpee", // facoltativo, max 2000 caratteri
       "tags": ["dormito male", "spalla"],
 
       "lifts": [
@@ -133,11 +135,13 @@ Dettagli sulle serie (`sets`):
 | Campo | Obbligatorio | Significato |
 |---|---|---|
 | `kg` oppure `percent` | uno dei due | con solo `percent`, i kg si calcolano dal massimale valido a quella data (serve un massimale) |
-| `reps` | sì | ripetizioni per serie (per i complessi: quante volte il complesso) |
+| `reps` | sì | ripetizioni per serie (per i complex: quante volte il complex) |
 | `sets` | no | serie identiche ripetute (default 1) |
 | `successfulReps` | no | ripetizioni riuscite (default: tutte). 0 = fallita |
 | `rpe` | no | 0-10 |
 | `kgMore` | no | alzate olimpiche: 0, 2, 5 o 10 kg in più possibili |
+| `implement` | no | `barbell` (default), `dumbbell`, `kettlebell` |
+| `implementCount` | no | solo manubri/kettlebell: 1 o 2. I `kg` sono **per singolo attrezzo** (2 manubri da 22,5 → `"kg": 22.5, "implementCount": 2`). Con manubri/kettlebell serve `kg`, non `percent` |
 | `restSec` | no | recupero in secondi |
 | `peakVelocity` | no | velocità di picco in m/s |
 
@@ -165,6 +169,10 @@ Regole:
   "overhead squat", "snatch pull", "clean pull", "push press", "strict press", "deadlift",
   "pull-up", "toes-to-bar", "thruster", "wall ball", "double under", "row", "run"…
   Mai "strappo", "slancio" o "girata".
+- "snatch" e "clean" = ricezione libera (o non specificata). Solo se è scritto esplicitamente
+  "squat snatch" / "squat clean" (anche "ss" / "sc") usa "squat snatch" / "squat clean".
+- Manubri o kettlebell: "implement": "dumbbell" o "kettlebell" e "implementCount": 1 o 2;
+  "kg" è il peso di UN attrezzo.
 - Date "aaaa-mm-gg". Solo per massimali e skill, se non conosci il giorno usa "aaaa-mm" o "aaaa".
 - Non inventare nulla: se un dato non c'è, ometti il campo. Non aggiungere campi non previsti.
 - Massimali: "confidence": "memory" se il dato era a memoria o incerto, altrimenti "certain";
@@ -172,7 +180,7 @@ Regole:
 - Serie: usa "kg"; se nei dati c'è solo la percentuale usa "percent" (es. 80) al posto di "kg".
   Più serie uguali → un solo oggetto con "sets": N. Alzate fallite → "successfulReps": 0
   (o il numero di ripetizioni riuscite).
-- Complessi (es. 1 snatch pull + 1 snatch + 1 overhead squat) → "complex" con l'elenco dei
+- Complex (es. 1 snatch pull + 1 snatch + 1 overhead squat) → "complex" con l'elenco dei
   componenti al posto di "exercise".
 - WOD: "score.type": "time" con "time": "m:ss", oppure "rounds_reps" con "rounds" e "reps",
   oppure "load" con "kg". "rx": false se scalato. Scaling per movimento in "scaling"
@@ -229,9 +237,10 @@ Campi ammessi per ogni elemento (nessun altro):
 - maxes: exercise, kg, reps, date, confidence, source, note
 - bodyWeights: date, kg
 - goals: kind (kg | time | reps), exercise, label, target (kg, secondi o ripetizioni), deadline, achievedAt
-- sessions: date, start, durationMin, type (weightlifting | crossfit | other), sessionRpe (0-10), notes, tags, lifts, wod
+- sessions: date, start, durationMin, type (weightlifting | crossfit | other), sessionRpe (0-10), notes, tags, didWod (true se quel giorno hai woddato), wodNote (max 2000 caratteri), lifts, wod
 - lifts: exercise oppure complex [{exercise, reps}], reference, sets
-- sets: kg oppure percent, reps, sets, successfulReps, rpe, kgMore (0 | 2 | 5 | 10), restSec, peakVelocity
+- sets: kg oppure percent, reps, sets, successfulReps, rpe, kgMore (0 | 2 | 5 | 10), restSec, peakVelocity,
+  implement (barbell | dumbbell | kettlebell), implementCount (1 | 2)
 - wod: title, format (amrap | emom | for_time | chipper | tabata | intervals | other), description,
   timeCapMin, durationMin, rounds, intervalSec, benchmark, movements, score, rx
 - movements: exercise, reps, kg, distanceM, calories, note, scaling {kg, band, bandThicknessMm, variant, rx}

@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
-import { useExerciseMap } from '../../db/hooks'
+import { useExerciseMap, useMaxes, useSettings } from '../../db/hooks'
 import { useTrainingData } from '../../db/useTrainingData'
 import { acuteChronic } from '../../domain/load'
-import { entryVolume } from '../../domain/volume'
-import { isoWeekKey } from '../../domain/week'
+import { approxToDate, localDate } from '../../lib/dates'
+import { successfulRepsBySet } from '../session/summary'
+import { LIFT_FAMILIES, membersOf, percentBaseOf } from '../../db/seed'
+import { lastMonths, liftsFromSets, withPercent, ZONES, zoneSummary, zoneTimeline } from './intensity'
 import { escapeHtml } from '../../lib/escape'
-import { Card, Chip, Empty, SectionTitle } from '../../ui/components'
-import { lastWeeks, weeklyLoadSeries, weeklyVolumeSeries } from './chartData'
+import { Card, Chip, Empty, Label, SectionTitle } from '../../ui/components'
+import { e1rmSeries, lastWeeks, movingAverage, weeklyLoadSeries, weeklyVolumeSeries } from './chartData'
 import { baseOption, CHART, EChart, type ChartOption } from './EChart'
 
 const WEEKS = 12
@@ -14,13 +16,13 @@ const WEEKS = 12
 interface TipParam { axisValueLabel: string; seriesName: string; value: number | null; seriesIndex: number }
 
 /** Tooltip con testo sempre "escapato" e classi CSS (niente stili inline). */
-function tooltip(unit: string) {
+function tooltip(unit: string, titlePrefix = 'Settimana del ') {
   return (params: TipParam | TipParam[]) => {
     const list = Array.isArray(params) ? params : [params]
     const rows = list
       .filter((p) => p.value !== null && p.value !== undefined)
       .map((p) => `<span class="tip-row"><span class="tip-dot s${p.seriesIndex + 1}"></span>${escapeHtml(p.seriesName)}: <b>${escapeHtml(Number(p.value).toLocaleString('it-IT'))}</b>${escapeHtml(unit)}</span>`)
-    return `<span class="tip-title">Settimana del ${escapeHtml(list[0]?.axisValueLabel)}</span>${rows.join('')}`
+    return `<span class="tip-title">${escapeHtml(titlePrefix)}${escapeHtml(list[0]?.axisValueLabel)}</span>${rows.join('')}`
   }
 }
 
@@ -31,43 +33,224 @@ function barSeries(name: string, data: number[]) {
   }
 }
 
+const fmt = (n: number) => n.toLocaleString('it-IT')
+const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: '2-digit' })
+
+const MONTHS_IT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
+/** Etichette dell'asse temporale in italiano: "gen 26", "mar", oppure "5 mar" su periodi brevi. */
+function monthLabel(v: number): string {
+  const d = new Date(v)
+  if (d.getDate() !== 1) return `${d.getDate()} ${MONTHS_IT[d.getMonth()]}`
+  return d.getMonth() === 0 ? `gen ${String(d.getFullYear()).slice(2)}` : MONTHS_IT[d.getMonth()]!
+}
+
+type Period = '3m' | '6m' | '1y' | 'all'
+const PERIODS: { id: Period; label: string }[] = [
+  { id: '3m', label: '3 mesi' }, { id: '6m', label: '6 mesi' }, { id: '1y', label: '1 anno' }, { id: 'all', label: 'Tutto' },
+]
+const PERIOD_MONTHS: Partial<Record<Period, number>> = { '3m': 3, '6m': 6, '1y': 12 }
+/** Mesi dalla prima alzata a oggi (almeno 1, al massimo 60). */
+function monthsSinceFirst(lifts: readonly { date: string }[], today: Date): number {
+  const first = lifts.reduce<string | null>((a, l) => (a === null || l.date < a ? l.date : a), null)
+  if (!first) return 1
+  const [y, m] = first.split('-').map(Number) as [number, number]
+  return Math.min(60, Math.max(1, (today.getFullYear() - y) * 12 + today.getMonth() + 1 - m + 1))
+}
+
+type VolumeMode = 'reps' | 'tonnage'
+
 export function ChartsScreen() {
   const data = useTrainingData()
   const exMap = useExerciseMap()
-  const [exerciseId, setExerciseId] = useState<string | null | undefined>(undefined)
+  const settings = useSettings()
+  const maxes = useMaxes()
+  const [chosen, setChosen] = useState<string | null>(null) // esercizio o famiglia ("Snatch" = tutte le varianti)
+  const [variant, setVariant] = useState<string | null>(null) // variante scelta dentro la famiglia
+  const [period, setPeriod] = useState<Period>('6m')
+  const [zoneId, setZoneId] = useState('80')
+  const [volumeMode, setVolumeMode] = useState<VolumeMode>('reps')
+  const [volumeAll, setVolumeAll] = useState(false)
   const today = new Date()
   const weeks = useMemo(() => lastWeeks(today, WEEKS), [today.toDateString()]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Esercizi con volume nel periodo, dal più allenato.
-  const exerciseOptions = useMemo(() => {
-    if (!data) return []
-    const keys = new Set(weeks.map((w) => w.key))
-    const byEx = new Map<string, number>()
-    for (const e of data.volumeEntries) {
-      if (!keys.has(isoWeekKey(e.date))) continue
-      byEx.set(e.exerciseId, (byEx.get(e.exerciseId) ?? 0) + entryVolume(e).volumeKg)
-    }
-    return [...byEx.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([id]) => id)
-  }, [data, weeks])
+  const dateOf = useMemo(() => {
+    const m = new Map((data?.sessions ?? []).map((s) => [s.id, localDate(s.startedAt)]))
+    return (id: string) => m.get(id)
+  }, [data])
+  const okBySet = useMemo(() => successfulRepsBySet(data?.attempts ?? []), [data])
 
-  const selected = exerciseId === undefined ? exerciseOptions[0] ?? null : exerciseId
+  // Esercizi di riferimento (Profilo → Esercizi nei grafici) con dati. Le varianti olimpiche
+  // (squat, power, hang… snatch) stanno sotto un unico pulsante "Snatch" che le somma tutte.
+  const withData = useMemo(
+    () => new Set<string>([...(data?.volumeEntries ?? []).map((e) => e.exerciseId), ...maxes.map((m) => m.exerciseId)]),
+    [data, maxes],
+  )
+  const options = useMemo(() => {
+    const out: { id: string; label: string }[] = []
+    for (const id of settings.chartExerciseIds) {
+      if (!withData.has(id) || !exMap.has(id)) continue
+      const fam = LIFT_FAMILIES.find((f) => f.members.includes(id))
+      if (fam) {
+        if (!out.some((o) => o.id === fam.id)) out.push({ id: fam.id, label: exMap.get(fam.parent)?.name ?? fam.parent })
+      } else out.push({ id, label: exMap.get(id)?.name ?? id })
+    }
+    return out
+  }, [withData, settings.chartExerciseIds, exMap])
+
+  const top = chosen && options.some((o) => o.id === chosen) ? chosen : options[0]?.id ?? null
+  const family = LIFT_FAMILIES.find((f) => f.id === top)
+  const variants = family ? family.members.filter((m) => withData.has(m) && exMap.has(m)) : []
+  const selection = family && variant && variants.includes(variant) ? variant : top
+  const members = selection ? membersOf(selection) : []
+  // e1RM: un solo esercizio (per la famiglia intera si usa il genitore, es. snatch)
+  const selected = family && selection === family.id ? family.parent : selection
+
+  const e1rm = useMemo(() => {
+    if (!data || !selected) return []
+    return e1rmSeries(
+      data.sets.map((s) => ({ ...s, ok: okBySet.get(s.id)?.ok ?? s.reps })),
+      selected, settings.e1rmMethod, dateOf,
+    )
+  }, [data, selected, settings.e1rmMethod, okBySet, dateOf])
+  const realMaxes = useMemo(
+    () => maxes.filter((m) => m.exerciseId === selected && m.reps === 1 && m.kg > 0)
+      .map((m) => ({ date: approxToDate(m.date), kg: m.kg }))
+      .sort((a, b) => a.date.localeCompare(b.date)),
+    [maxes, selected],
+  )
+  const allLifts = useMemo(
+    () => (data ? withPercent(liftsFromSets(data.sets, data.attempts, data.complexMap, dateOf), maxes) : { lifts: [], withoutMax: 0 }),
+    [data, dateOf, maxes],
+  )
 
   if (!data) return null
-  const vol = weeklyVolumeSeries(data.volumeEntries, weeks, selected)
+  if (options.length === 0) {
+    return <Empty>I grafici mostrano solo gli esercizi di riferimento (Profilo → Esercizi nei grafici). Registra una seduta o un massimale di uno di questi.</Empty>
+  }
+
+  const name = family && selection === family.id ? exMap.get(family.parent)?.name ?? '' : selected ? exMap.get(selected)?.name ?? selected : ''
+  const selName = family && selection === family.id ? `${name} (tutte le varianti)` : name
+  const memberSet = new Set(members)
+  const vol = weeklyVolumeSeries(volumeAll ? data.volumeEntries : data.volumeEntries.filter((e) => memberSet.has(e.exerciseId)), weeks, null)
+  const volValues = volumeMode === 'reps' ? vol.lifts : vol.volume
+  const volName = volumeAll ? 'tutti gli esercizi' : selName
+
+  // --- Fasce di intensità ---
+  const months = lastMonths(today, PERIOD_MONTHS[period] ?? monthsSinceFirst(allLifts.lifts, today))
+  const fromDate = months[0]!.from
+  const zoneLifts = allLifts.lifts.filter((l) => memberSet.has(l.exerciseId) && l.date >= fromDate)
+  const noMax = allLifts.withoutMax
+  const summary = zoneSummary(zoneLifts)
+  const timeline = zoneTimeline(zoneLifts, zoneId, months)
+  const zone = ZONES.find((z) => z.id === zoneId)!
+  // cambi del massimale su cui si calcola la % (snatch per tutte le varianti di snatch)
+  const baseId = selection ? percentBaseOf(members[0] ?? selection) : null
+  const maxChanges = maxes
+    .filter((m) => m.exerciseId === baseId && m.reps === 1 && m.kg > 0)
+    .map((m) => ({ date: approxToDate(m.date), kg: m.kg }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter((m, i, arr) => i === 0 || m.kg !== arr[i - 1]!.kg)
+  const maxMarks = months.flatMap((b) => {
+    const inMonth = maxChanges.filter((m) => m.date >= b.from && m.date <= b.to)
+    const last = inMonth[inMonth.length - 1]
+    return last ? [{ xAxis: b.label, label: `max ${fmt(last.kg)}` }] : []
+  })
+  const monthLabels = months.map((m) => m.label)
+  const stacked = (name2: string, values: number[], color: string, top2: boolean) => ({
+    name: name2, type: 'bar', stack: 'tot', data: values, barMaxWidth: 26,
+    itemStyle: { color, borderRadius: top2 ? [4, 4, 0, 0] : 0 },
+  })
+  const zonesOption: ChartOption = {
+    ...baseOption(summary.map((z) => z.zone.label)),
+    grid: { left: 8, right: 8, top: 36, bottom: 4, containLabel: true },
+    legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 8, textStyle: { color: CHART.ink2, fontSize: 11 }, data: ['Riuscite', 'Fallite'] },
+    tooltip: { ...(baseOption(monthLabels).tooltip as object), formatter: tooltip('', '') },
+    series: [stacked('Riuscite', summary.map((z) => z.ok), CHART.series1, false), stacked('Fallite', summary.map((z) => z.failed), CHART.series2, true)],
+  }
+  const timelineOption: ChartOption = {
+    ...baseOption(monthLabels),
+    grid: { left: 8, right: 8, top: 36, bottom: 4, containLabel: true },
+    legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 8, textStyle: { color: CHART.ink2, fontSize: 11 }, data: ['Riuscite', 'Fallite'] },
+    tooltip: { ...(baseOption(monthLabels).tooltip as object), formatter: tooltip('', 'Mese: ') },
+    series: [
+      {
+        ...stacked('Riuscite', timeline.ok, CHART.series1, false),
+        markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { color: CHART.ink2, type: 'dashed', width: 1 },
+          label: { color: CHART.ink, fontSize: 10, formatter: (p: { data: { label?: string } }) => p.data.label ?? '' , position: 'insideEndTop' },
+          data: maxMarks.map((m) => ({ xAxis: m.xAxis, label: m.label })),
+        },
+      },
+      stacked('Fallite', timeline.failed, CHART.series2, true),
+    ],
+  }
+  const zoneTotal = zoneLifts.length
   const load = weeklyLoadSeries(data.loadSessions, today, WEEKS)
   const ac = acuteChronic(data.loadSessions, today)
   const labels = weeks.map((w) => w.label)
-  const selectedName = selected ? exMap.get(selected)?.name ?? selected : 'tutti gli esercizi'
+  const avg = movingAverage(e1rm.map((p) => p.e1rm))
+  const allY = [...e1rm.map((p) => p.e1rm), ...realMaxes.map((m) => m.kg)]
+
+  const e1rmOption: ChartOption = {
+    animation: false,
+    grid: { left: 8, right: 12, top: 36, bottom: 4, containLabel: true },
+    legend: {
+      top: 0, left: 0, itemWidth: 12, itemHeight: 8, textStyle: { color: CHART.ink2, fontSize: 11 },
+      data: ['e1RM', 'Media ultime 3', 'Massimale'],
+    },
+    xAxis: {
+      type: 'time',
+      axisLine: { lineStyle: { color: CHART.grid } },
+      axisLabel: { color: CHART.ink2, fontSize: 11, hideOverlap: true, formatter: monthLabel },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: 'value', scale: true,
+      min: allY.length ? Math.floor((Math.min(...allY) * 0.95) / 5) * 5 : undefined,
+      splitLine: { lineStyle: { color: CHART.grid } },
+      axisLabel: { color: CHART.ink2, fontSize: 11 },
+    },
+    tooltip: {
+      ...(baseOption(labels).tooltip as object),
+      trigger: 'item',
+      formatter: (p: { seriesIndex: number; dataIndex: number }) => {
+        if (p.seriesIndex === 2) {
+          const m = realMaxes[Math.min(p.dataIndex, realMaxes.length - 1)]!
+          return `<span class="tip-title">${escapeHtml(dayLabel(m.date))}</span><span class="tip-row"><span class="tip-dot s2"></span>Massimale: <b>${escapeHtml(fmt(m.kg))} kg</b></span>`
+        }
+        const pt = e1rm[p.dataIndex]!
+        const from = `${fmt(pt.kg)} kg × ${pt.reps}${pt.kgMore !== undefined ? ` · +${pt.kgMore} kg` : ''}${pt.rpe !== undefined && pt.kgMore === undefined ? ` @ RPE ${fmt(pt.rpe)}` : ''}`
+        return `<span class="tip-title">${escapeHtml(dayLabel(pt.date))}</span>`
+          + `<span class="tip-row"><span class="tip-dot s1"></span>e1RM: <b>${escapeHtml(fmt(pt.e1rm))} kg</b></span>`
+          + `<span class="tip-row">da ${escapeHtml(from)}</span>`
+          + `<span class="tip-row">media ultime 3: ${escapeHtml(fmt(avg[p.dataIndex]!))} kg</span>`
+      },
+    },
+    series: [
+      {
+        name: 'e1RM', type: 'scatter', data: e1rm.map((p) => [p.date, p.e1rm]),
+        symbolSize: 7, itemStyle: { color: CHART.series1, opacity: 0.55 },
+      },
+      {
+        name: 'Media ultime 3', type: 'line', data: e1rm.map((p, i) => [p.date, avg[i]]),
+        showSymbol: false, silent: true, lineStyle: { color: CHART.series1, width: 2 }, itemStyle: { color: CHART.series1 },
+      },
+      {
+        // il massimale resta valido fino al successivo: linea a gradini fino a oggi
+        name: 'Massimale', type: 'line', step: 'end',
+        data: [...realMaxes.map((m) => [m.date, m.kg]), ...(realMaxes.length ? [[localDate(today.toISOString()), realMaxes[realMaxes.length - 1]!.kg]] : [])],
+        symbol: 'diamond', symbolSize: (_: unknown, p: { dataIndex: number }) => (p.dataIndex < realMaxes.length ? 12 : 0),
+        lineStyle: { color: CHART.series2, width: 1.5 },
+        itemStyle: { color: CHART.series2, borderColor: '#000000', borderWidth: 1 },
+      },
+    ],
+  }
 
   const volumeOption: ChartOption = {
     ...baseOption(labels),
-    tooltip: { ...(baseOption(labels).tooltip as object), formatter: tooltip(' kg') },
-    series: [barSeries('Volume', vol.volume)],
-  }
-  const liftsOption: ChartOption = {
-    ...baseOption(labels),
-    tooltip: { ...(baseOption(labels).tooltip as object), formatter: tooltip('') },
-    series: [barSeries('Alzate', vol.lifts)],
+    tooltip: { ...(baseOption(labels).tooltip as object), formatter: tooltip(volumeMode === 'reps' ? ' rip' : ' kg') },
+    series: [barSeries(volumeMode === 'reps' ? 'Ripetizioni riuscite' : 'Tonnellaggio', volValues)],
   }
   const loadOption: ChartOption = {
     ...baseOption(labels),
@@ -82,44 +265,111 @@ export function ChartsScreen() {
       barSeries('Carico', load.load),
       {
         name: 'Media 4 sett. precedenti', type: 'line', data: load.chronic, connectNulls: false,
-        lineStyle: { color: CHART.series2, width: 2 }, itemStyle: { color: CHART.series2, borderColor: '#27272a', borderWidth: 2 },
+        lineStyle: { color: CHART.series2, width: 2 }, itemStyle: { color: CHART.series2, borderColor: '#000000', borderWidth: 2 },
         symbol: 'circle', symbolSize: 8,
       },
     ],
   }
 
-  const hasVolume = vol.volume.some((v) => v > 0)
+  const hasVolume = volValues.some((v) => v > 0)
   const hasLoad = load.load.some((v) => v > 0)
+  const lastPt = e1rm[e1rm.length - 1]
 
   return (
     <div>
-      <SectionTitle>Volume settimanale</SectionTitle>
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Esercizio">
+        {options.map((o) => (
+          <Chip key={o.id} selected={top === o.id} onClick={() => { setChosen(o.id); setVariant(null) }} className="shrink-0">{o.label}</Chip>
+        ))}
+      </div>
+      {family && variants.length > 1 && (
+        <div className="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Variante">
+          <Chip selected={selection === family.id} onClick={() => setVariant(null)} className="min-h-8 shrink-0 text-xs">Tutte</Chip>
+          {variants.map((v) => (
+            <Chip key={v} selected={selection === v} onClick={() => setVariant(v)} className="min-h-8 shrink-0 text-xs">{exMap.get(v)?.name ?? v}</Chip>
+          ))}
+        </div>
+      )}
+
+      <SectionTitle>Alzate per fascia di carico</SectionTitle>
       <Card className="space-y-3">
-        {exerciseOptions.length > 0 && (
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            {exerciseOptions.map((id) => (
-              <Chip key={id} selected={selected === id} onClick={() => setExerciseId(id)} className="shrink-0">{exMap.get(id)?.name ?? id}</Chip>
-            ))}
-            <Chip selected={selected === null} onClick={() => setExerciseId(null)} className="shrink-0">tutti</Chip>
-          </div>
-        )}
-        {hasVolume ? (
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Periodo">
+          {PERIODS.map((p) => <Chip key={p.id} selected={period === p.id} onClick={() => setPeriod(p.id)} className="min-h-8 px-2 text-xs">{p.label}</Chip>)}
+        </div>
+        {zoneTotal > 0 ? (
           <>
-            <div>
-              <h3 className="text-sm font-medium">Volume load (kg) · {selectedName}</h3>
-              <EChart option={volumeOption} label={`Volume settimanale in kg di ${selectedName}, ultime ${WEEKS} settimane`} height={190} />
-            </div>
-            <div>
-              <h3 className="text-sm font-medium">Numero di alzate riuscite · {selectedName}</h3>
-              <EChart option={liftsOption} label={`Numero di alzate settimanali di ${selectedName}`} height={160} />
-            </div>
+            <h3 className="text-sm font-medium">{selName} · % del massimale di {exMap.get(baseId ?? '')?.name ?? '—'} valido in quel giorno</h3>
+            <EChart option={zonesOption} label={`Alzate riuscite e fallite per fascia di intensità, ${selName}`} height={200} />
             <DataTable
-              headers={['Settimana', 'Volume (kg)', 'Alzate']}
-              rows={weeks.map((w, i) => [w.label, vol.volume[i]!.toLocaleString('it-IT'), String(vol.lifts[i])])}
+              headers={['Fascia', 'Riuscite', 'Fallite', '% riuscita']}
+              rows={summary.map((z) => [z.zone.label, String(z.ok), String(z.failed), z.ok + z.failed ? `${Math.round((z.ok / (z.ok + z.failed)) * 100)}%` : '—'])}
+            />
+            <div>
+              <Label>Nel tempo, fascia</Label>
+              <div className="flex flex-wrap gap-1">
+                {ZONES.map((z) => <Chip key={z.id} selected={zoneId === z.id} onClick={() => setZoneId(z.id)} className="min-h-8 px-2 text-xs">{z.label}</Chip>)}
+              </div>
+            </div>
+            <h3 className="text-sm font-medium">{zone.label} per mese{maxMarks.length ? ' · linee tratteggiate = nuovo massimale' : ''}</h3>
+            <EChart option={timelineOption} label={`Alzate al ${zone.label} per mese, ${selName}, con i cambi di massimale`} height={200} />
+            <DataTable
+              headers={['Mese', 'Riuscite', 'Fallite', 'Massimale']}
+              rows={months.map((m, i) => [m.label, String(timeline.ok[i]), String(timeline.failed[i]), maxMarks.find((x) => x.xAxis === m.label)?.label.replace('max ', '') ?? ''])}
             />
           </>
         ) : (
-          <Empty>Registra qualche seduta di pesi per vedere il volume.</Empty>
+          <Empty>Nessuna alzata col bilanciere di {selName} nel periodo, oppure manca il massimale per calcolare la %.</Empty>
+        )}
+        {noMax > 0 && <p className="text-xs text-zinc-400">{noMax} alzate (di tutti gli esercizi) non sono conteggiate perché manca il massimale.</p>}
+      </Card>
+
+      <SectionTitle>Massimale stimato (e1RM)</SectionTitle>
+      <Card className="space-y-3">
+        {e1rm.length > 0 || realMaxes.length > 0 ? (
+          <>
+            {lastPt && (
+              <p className="text-sm text-zinc-300">
+                Ultimo e1RM: <b>{fmt(lastPt.e1rm)} kg</b> ({dayLabel(lastPt.date)}) · media ultime 3: <b>{fmt(avg[avg.length - 1]!)} kg</b>
+              </p>
+            )}
+            <EChart option={e1rmOption} label={`Massimale stimato di ${name} nel tempo, con i massimali registrati`} height={230} />
+            {e1rm.length === 0 && (
+              <p className="text-xs text-zinc-400">Per l'e1RM indica l'RPE (o i "kg in più" nelle olimpiche) nelle serie col bilanciere.</p>
+            )}
+            <DataTable
+              headers={['Data', 'e1RM / max', 'Da']}
+              rows={[
+                ...e1rm.map((p) => [p.date, `${fmt(p.e1rm)} kg`, `${fmt(p.kg)}×${p.reps}${p.kgMore !== undefined ? ` +${p.kgMore}` : p.rpe !== undefined ? ` @${fmt(p.rpe)}` : ''}`]),
+                ...realMaxes.map((m) => [m.date, `${fmt(m.kg)} kg`, 'massimale']),
+              ].sort((a, b) => b[0]!.localeCompare(a[0]!)).map(([d, ...r]) => [dayLabel(d!), ...r] as string[])}
+            />
+          </>
+        ) : (
+          <Empty>Nessun dato per {name}. Indica l'RPE o i "kg in più" nelle serie per vedere l'e1RM.</Empty>
+        )}
+      </Card>
+
+      <SectionTitle>Volume settimanale</SectionTitle>
+      <Card className="space-y-3">
+        <div className="grid grid-cols-2 gap-2">
+          <Chip selected={volumeMode === 'reps'} onClick={() => setVolumeMode('reps')}>Serie × ripetizioni</Chip>
+          <Chip selected={volumeMode === 'tonnage'} onClick={() => setVolumeMode('tonnage')}>Tonnellaggio</Chip>
+          <Chip selected={!volumeAll} onClick={() => setVolumeAll(false)} className="text-xs">{selName}</Chip>
+          <Chip selected={volumeAll} onClick={() => setVolumeAll(true)} className="text-xs">Tutti gli esercizi</Chip>
+        </div>
+        {hasVolume ? (
+          <>
+            <h3 className="text-sm font-medium">
+              {volumeMode === 'reps' ? 'Ripetizioni riuscite' : 'Tonnellaggio (kg)'} · {volName}
+            </h3>
+            <EChart option={volumeOption} label={`${volumeMode === 'reps' ? 'Ripetizioni riuscite' : 'Tonnellaggio'} settimanale di ${volName}, ultime ${WEEKS} settimane`} height={190} />
+            <DataTable
+              headers={['Settimana', 'Ripetizioni', 'Tonnellaggio (kg)']}
+              rows={weeks.map((w, i) => [w.label, String(vol.lifts[i]), fmt(vol.volume[i]!)])}
+            />
+          </>
+        ) : (
+          <Empty>Nessuna serie nelle ultime {WEEKS} settimane.</Empty>
         )}
       </Card>
 
@@ -128,7 +378,7 @@ export function ChartsScreen() {
         {hasLoad ? (
           <>
             <p className="text-sm text-zinc-300">
-              Questa settimana: <b>{ac.acute.toLocaleString('it-IT')}</b>
+              Questa settimana: <b>{fmt(ac.acute)}</b>
               {ac.ratio !== null && (
                 <> · rapporto con le 4 precedenti <b>{ac.ratio.toFixed(2).replace('.', ',')}</b></>
               )}
@@ -136,7 +386,7 @@ export function ChartsScreen() {
             <EChart option={loadOption} label={`Carico settimanale delle ultime ${WEEKS} settimane con la media delle 4 settimane precedenti`} />
             <DataTable
               headers={['Settimana', 'Carico', 'Media 4 prec.']}
-              rows={load.weeks.map((w, i) => [w.label, load.load[i]!.toLocaleString('it-IT'), load.chronic[i]?.toLocaleString('it-IT') ?? '—'])}
+              rows={load.weeks.map((w, i) => [w.label, fmt(load.load[i]!), load.chronic[i] !== null && load.chronic[i] !== undefined ? fmt(load.chronic[i]!) : '—'])}
             />
           </>
         ) : (

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import { currentMax, type CurrentMax } from '../domain/maxes'
+import { currentMax, referenceMax, type CurrentMax } from '../domain/maxes'
+import { MAX_FALLBACK } from './seed'
 import { db } from './db'
 import { DEFAULT_SETTINGS } from './repo'
 import type { Exercise, Max, Settings } from './types'
@@ -37,4 +38,10 @@ export function useSettings(): Settings {
 
 export function useComplexes() {
   return useLiveQuery(async () => (await db.complexes.toArray()).filter((c) => !c.deletedAt), []) ?? []
+}
+
+/** Massimale per calcolare % e kg, con ripiego sull'esercizio "genitore" (squat snatch → snatch). */
+export function useReferenceMaxes(): (exerciseId: string) => (CurrentMax & { fromExerciseId: string }) | null {
+  const maxes = useMaxes()
+  return useMemo(() => (id: string) => referenceMax(maxes, id, MAX_FALLBACK), [maxes])
 }

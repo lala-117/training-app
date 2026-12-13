@@ -39,3 +39,13 @@ describe('nuovi massimali dalla seduta', () => {
       [m('snatch', 80, '2021'), m('snatch', 75, '2026-10')])).toEqual([])
   })
 })
+
+describe('massimale di riferimento', () => {
+  it('usa il proprio massimale o ripiega su quello del genitore', async () => {
+    const { referenceMax } = await import('./maxes')
+    const fb = { 'squat-snatch': 'snatch' }
+    expect(referenceMax([m('snatch', 70, '2026')], 'squat-snatch', fb)).toMatchObject({ kg: 70, fromExerciseId: 'snatch' })
+    expect(referenceMax([m('snatch', 70, '2026'), m('squat-snatch', 68, '2026')], 'squat-snatch', fb)).toMatchObject({ kg: 68, fromExerciseId: 'squat-snatch' })
+    expect(referenceMax([], 'squat-snatch', fb)).toBeNull()
+  })
+})

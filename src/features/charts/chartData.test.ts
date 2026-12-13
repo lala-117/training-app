@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lastWeeks, weeklyLoadSeries, weeklyVolumeSeries } from './chartData'
+import { e1rmSeries, lastWeeks, movingAverage, weeklyLoadSeries, weeklyVolumeSeries } from './chartData'
 
 describe('settimane per i grafici', () => {
   it('elenca le settimane con l\'etichetta del lunedì', () => {
@@ -39,5 +39,31 @@ describe('grafico 13 — carico settimanale', () => {
   })
   it('media assente senza storico', () => {
     expect(weeklyLoadSeries([{ date: '2026-12-07', sessionRpe: 6, durationMin: 60 }], '2026-12-09', 1).chronic).toEqual([null])
+  })
+})
+
+describe('e1rmSeries', () => {
+  const dateOf = (id: string) => ({ a: '2026-01-05', b: '2026-01-12' } as Record<string, string>)[id]
+  it('prende il migliore per seduta, ignora fallite, manubri e serie senza RPE', () => {
+    const pts = e1rmSeries([
+      { exerciseId: 'back-squat', sessionId: 'a', kg: 100, reps: 1, ok: 1, rpe: 9 },
+      { exerciseId: 'back-squat', sessionId: 'a', kg: 100, reps: 1, ok: 1, rpe: 8 },
+      { exerciseId: 'back-squat', sessionId: 'a', kg: 120, reps: 1, ok: 0, rpe: 10 },
+      { exerciseId: 'back-squat', sessionId: 'a', kg: 130, reps: 1, ok: 1 },
+      { exerciseId: 'back-squat', sessionId: 'b', kg: 40, reps: 5, ok: 5, rpe: 8, implement: 'dumbbell' },
+      { exerciseId: 'snatch', sessionId: 'b', kg: 60, reps: 1, ok: 1, kgMore: 5 },
+    ], 'back-squat', 'rts', dateOf)
+    expect(pts).toHaveLength(1)
+    expect(pts[0]).toMatchObject({ date: '2026-01-05', e1rm: 108.5, kg: 100, rpe: 8 })
+  })
+  it('kg in più per le olimpiche, ordinato per data', () => {
+    const pts = e1rmSeries([
+      { exerciseId: 'snatch', sessionId: 'b', kg: 62, reps: 1, ok: 1, kgMore: 2 },
+      { exerciseId: 'snatch', sessionId: 'a', kg: 60, reps: 1, ok: 1, kgMore: 5 },
+    ], 'snatch', 'rts', dateOf)
+    expect(pts.map((p) => [p.date, p.e1rm])).toEqual([['2026-01-05', 65], ['2026-01-12', 64]])
+  })
+  it('media mobile', () => {
+    expect(movingAverage([100, 110, 120, 130], 3)).toEqual([100, 105, 110, 120])
   })
 })

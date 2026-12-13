@@ -94,12 +94,17 @@ export interface Goal extends Base {
   achievedAt: string | null // compilato automaticamente
 }
 
+export type Sex = 'female' | 'male' | 'unspecified'
+
 export interface Settings {
   id: 'settings'
+  chartExerciseIds: string[] // esercizi di riferimento mostrati nei grafici
   e1rmMethod: 'rts' | 'epley'
   roundingKg: number
   weeklySessionsTarget: number
   calibrationMinSets: number
+  /** Facoltativo; serve solo a precompilare i carichi RX dei benchmark. 'unspecified' = altro / preferisce non dirlo. */
+  sex?: Sex
 }
 
 // ---------- Workout (prescrizione) ----------
@@ -116,7 +121,8 @@ export interface Workout extends Base {
   timeCapSec?: number
   durationSec?: number
   rounds?: number
-  intervalSec?: number
+  intervalSec?: number // EMOM/E2MOM/"ogni": durata di ogni intervallo; Intervalli: lavoro
+  restSec?: number // Intervalli: recupero
   isBenchmark: boolean
   benchmarkName?: string // "Fran", "Cindy"…
 }
@@ -141,11 +147,16 @@ export interface Session extends Base {
   endedAt: string | null // null = seduta in corso
   durationUnknown?: boolean // seduta importata senza durata: esclusa dal carico interno
   sessionRpe: number | null // 0-10, chiesto alla fine
+  didWod?: boolean // "WOD": nella seduta c'è stato anche un WOD
+  wodNote?: string // cosa si è fatto nel WOD (testo libero)
   notes: string
   tags: string[]
 }
 
 export type KgMore = 0 | 2 | 5 | 10
+
+/** Attrezzo usato. I kg sono SEMPRE per singolo attrezzo (es. 2 manubri da 22,5 → kg 22,5, count 2). */
+export type Implement = 'barbell' | 'dumbbell' | 'kettlebell'
 
 /** Una serie di weightlifting (esercizio singolo o complesso). */
 export interface SetEntry extends Base {
@@ -153,7 +164,9 @@ export interface SetEntry extends Base {
   order: number
   exerciseId?: string
   complexId?: string
-  kg: number
+  kg: number // per singolo attrezzo
+  implement?: Implement // assente = bilanciere
+  implementCount?: 1 | 2 // manubri/kettlebell: uno o due
   percentInput?: number // se l'utente ha inserito la % invece dei kg
   reps: number // per i complessi: quante volte il complesso
   restSec?: number

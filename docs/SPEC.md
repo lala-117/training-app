@@ -1,7 +1,7 @@
 # SPEC — App di tracking allenamento (weightlifting + CrossFit)
 
 > Documento di specifica. Le decisioni prese durante lo sviluppo sono registrate nella sezione
-> **"Decisioni"** in fondo. Stato attuale: **Fase 1 in revisione** (PR `feat/fase-1`).
+> **"Decisioni"** in fondo. Stato attuale: **Fase 1 completata**; miglioramenti richiesti in `docs/BACKLOG.md`.
 
 ## Come lavorare
 Prima di scrivere codice, leggi tutto questo documento e proponimi:
@@ -157,13 +157,29 @@ Le **note compaiono come icona** sui punti dei grafici, così si capisce subito 
 | 2026-12-07 | **Massimale attuale** = massimale su 1 ripetizione con la data più recente (a parità di data il più alto); con soli massimali su più ripetizioni si stima l'1RM con RTS a RPE 10 (indicato come "≈") | Proposto in Fase 1 |
 | 2026-12-07 | Fine seduta: se un'alzata riuscita supera il miglior massimale di sempre, l'app propone di salvarla come nuovo massimale ("testato"); gli obiettivi in kg si segnano raggiunti in automatico con la data del massimale | Proposto in Fase 1 |
 | 2026-12-07 | Import: gli elementi senza id ricevono un id calcolato dal contenuto (hash), così reimportare lo stesso file non crea doppioni; i nomi italiani più comuni vengono convertiti nei nomi inglesi; serie solo in % → kg dal massimale valido a quella data. Formato in `docs/IMPORT.md` | Confermato |
-| 2026-12-07 | Grafici: niente doppio asse; volume in kg e numero di alzate in due grafici separati; palette validata per daltonismo e contrasto (blu `#338ced`, arancio `#e76624`); ogni grafico ha la tabella dei dati | Confermato |
+| 2026-12-07 | Grafici: niente doppio asse; palette validata per daltonismo e contrasto; ogni grafico ha la tabella dei dati | Confermato |
 | 2026-12-07 | Sedute importate senza durata: non entrano nel carico interno (`durationUnknown`) | Confermato |
+| 2026-12-08 | Tema: nero, bianco, principale `#8400ff`, secondo `#b700ff` (grafici `#8400ff` / `#cf5cff`); riuscita = viola, fallita = fucsia, sempre con ✓ / ✗. Colori centralizzati in `src/index.css` | Confermato |
+| 2026-12-08 | Attrezzo della serie: bilanciere (default), 1/2 manubri, 1/2 kettlebell; kg **per singolo attrezzo**; volume = kg × attrezzi × rip; % ed e1RM solo col bilanciere; le serie con manubri/kettlebell non propongono nuovi massimali | Confermato |
+| 2026-12-08 | `snatch` / `clean` = ricezione libera; `squat snatch` / `squat clean` esercizi distinti (alias ss, sc) che, senza massimale proprio, usano quello di snatch / clean ("rif. snatch") | Confermato |
+| 2026-12-08 | Grafici solo per gli esercizi di riferimento (lista modificabile nel Profilo): e1RM nel tempo (migliore stima per seduta, media mobile sulle ultime 3, massimali reali segnati), volume settimanale con scelta serie × ripetizioni / tonnellaggio, carico settimanale sRPE | Confermato |
+| 2026-12-08 | Seduta: "Annulla" dopo l'eliminazione di una serie, modalità "Riordina" con frecce ↑↓, storico dell'esercizio consultabile; ricerca per esercizio nello Storico | Confermato |
+| 2026-12-08 | Sezione **Info** con la spiegazione di sigle e calcoli | Confermato |
+| 2026-12-09 | Fase 2 — punteggi WOD: For Time = tempo (chi va in cap conta le ripetizioni fatte e sta sempre dietro a chi finisce); AMRAP = round + ripetizioni; poi carico, ripetizioni, calorie, distanza. Miglior RX e miglior assoluto (anche scalato) sono record separati; a parità vale il risultato più vecchio | Confermato |
+| 2026-12-09 | Benchmark pronti (Fran, Grace, Isabel, Diane, Elizabeth, Amanda, Annie, Karen, Jackie, Helen, Nancy, Kelly, DT, Murph, Cindy, Mary, Chelsea) con carichi RX ufficiali in kg per donne e uomini; la categoria RX si sceglie nel Profilo. Lo stesso benchmark usa sempre lo stesso workout (anche se importato), così si vede la progressione | Confermato |
+| 2026-12-09 | **Niente obiettivi CrossFit per ora**: i WOD servono a tenere traccia di cosa si fa; il punteggio è facoltativo (es. le calorie spesso non si guardano). La logica per obiettivi su WOD (solo RX, data della seduta) è pronta nel codice ma non è usata nell'interfaccia | Confermato |
+| 2026-12-09 | Profilo: sesso facoltativo con tre scelte (donna / uomo / altro o preferisco non dirlo), usato solo per proporre i carichi RX dei benchmark; senza indicazione si mostrano entrambi | Confermato |
+| 2026-12-09 | Timer: cronometro (time cap, giri), EMOM, E2MOM, "ogni m:ss", Tabata, lavoro/recupero, AMRAP; preparazione 0-15 s, 3-2-1 sonoro, vibrazione, schermo acceso; continua chiudendo il pannello. Suoni generati in Web Audio (nessun file esterno) | Confermato |
+| 2026-12-10 | Seduta CrossFit: "+ Aggiungi" chiede prima il **tipo di lavoro** (For Time, AMRAP, EMOM, E2MOM / Ogni…, Tabata, Intervalli, Chipper, Serie = forza), poi i parametri, poi gli esercizi scritti **come sulla lavagna** in un unico campo (una riga per esercizio: "21-15-9 thruster @ 29", "15 cal row", "400 m run"; abbreviazioni come DU, T2B, HSPU; esercizi sconosciuti creati al salvataggio), con anteprima di quanto riconosciuto. In alternativa un benchmark o un WOD già fatto. Ogni WOD ha il timer già impostato. Risultato: RX o scalato (kg ed elastico per movimento), punteggio facoltativo | Confermato |
+| 2026-12-13 | **CrossFit tolto dall'interfaccia per ora**: niente seduta CrossFit né costruttore WOD. Nella seduta c'è solo il pulsante **"WOD"** con una nota libera (es. accessori + WOD). Il codice WOD (punteggi, benchmark, lavagna) resta nel progetto e i WOD importati si vedono ancora | Confermato |
+| 2026-12-13 | Varianti olimpiche separate (snatch, squat/power/hang/hang power/block snatch; idem clean e jerk). Nei grafici il pulsante **snatch** le comprende tutte; sotto, "Variante" per specializzare. Le % sono calcolate sul massimale di snatch / clean / jerk valido in quel giorno | Confermato |
+| 2026-12-13 | Grafici → **Alzate per fascia di carico**: fasce <70, 70–75, 75–80, 80–85, 85–90, 90–95, ≥95 % (estremo inferiore incluso); riuscite/fallite e % riuscita nel periodo (3 mesi, 6 mesi, 1 anno, tutto); andamento mensile della fascia scelta con **linee tratteggiate dove cambia il massimale**. Una ripetizione = un'alzata; i complex contano per ogni componente; solo bilanciere | Confermato |
+| 2026-12-13 | e1RM: il massimale è disegnato a gradini (resta valido fino al successivo) fino a oggi | Confermato |
 
 ## Piano a fasi
 
 - **Fase 0 — Fondamenta** ✅ scheletro PWA installabile e offline, database locale, calcoli base testati (e1RM, % ↔ kg, volume, carico interno, acuto/cronico), CI, deploy Cloudflare.
-- **Fase 1 — MVP weightlifting + import** 🔍 in revisione: profilo (massimali con date approssimative, peso, obiettivi con barra e raggiungimento automatico, impostazioni), inserimento rapido della seduta (kg ↔ %, complessi, riuscite/fallite, RPE o "kg in più", ripeti serie, recupero e velocità facoltativi; alla fine sRPE, orari, tag, note, nuovi massimali), storico modificabile, grafici 3 e 13 con rapporto acuto/cronico, importa/esporta dati.
-- **Fase 2 — CrossFit**: WOD, scaling, punteggio, benchmark, grafico 8, obiettivi raggiunti automaticamente.
+- **Fase 1 — MVP weightlifting + import** ✅: profilo (massimali con date approssimative, peso, obiettivi con barra e raggiungimento automatico, impostazioni), inserimento rapido della seduta (kg ↔ %, complessi, riuscite/fallite, RPE o "kg in più", ripeti serie, recupero e velocità facoltativi; alla fine sRPE, orari, tag, note, nuovi massimali), storico modificabile, grafici 3 e 13 con rapporto acuto/cronico, importa/esporta dati.
+- **Fase 2 — CrossFit** (in corso: WOD nella seduta, benchmark, scaling, punteggio e timer fatti; manca il grafico 8): WOD, scaling, punteggio facoltativo, benchmark, grafico 8, timer. Obiettivi CrossFit rimandati.
 - **Fase 3 — Analisi e RPE** (chiude l'MVP): grafici 1 e 2, calibrazione RPE e scheda "Il tuo RPE", note come icone sui grafici.
 - **Fase 4 — Skill e altri grafici**; **Fase 5 — Avanzato** (potenza, bike erg, radar, sessione di calibrazione); poi coach, gruppi, VBT, questionario mattutino.

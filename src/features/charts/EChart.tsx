@@ -1,18 +1,18 @@
-import { BarChart, LineChart } from 'echarts/charts'
-import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components'
+import { BarChart, LineChart, ScatterChart } from 'echarts/charts'
+import { GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { useEffect, useRef } from 'react'
 
-echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
+echarts.use([BarChart, LineChart, ScatterChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, CanvasRenderer])
 
 /** Colori dei grafici (palette validata per contrasto e daltonismo su sfondo scuro). */
 export const CHART = {
-  series1: '#338ced', // blu
-  series2: '#e76624', // arancio
+  series1: '#8400ff', // viola (accent)
+  series2: '#cf5cff', // tinta di #b700ff (accent2), validata sul nero
   ink: '#efefef',
   ink2: '#9c9c9c',
-  grid: '#3a3a3f',
+  grid: '#2e2e33',
 } as const
 
 export type ChartOption = echarts.EChartsCoreOption
@@ -62,7 +62,7 @@ export function baseOption(categories: string[]): ChartOption {
       trigger: 'axis',
       axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(255,255,255,0.06)' } },
       className: 'chart-tip',
-      backgroundColor: '#18181b',
+      backgroundColor: '#000000',
       borderColor: '#3f3f46',
       textStyle: { color: CHART.ink, fontSize: 12 },
       confine: true,

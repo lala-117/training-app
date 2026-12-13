@@ -10,10 +10,11 @@ import type { Session } from './types'
 /** Sedute concluse con serie e tentativi, già pronte per i calcoli. */
 export function useTrainingData() {
   const data = useLiveQuery(async () => {
-    const [sessions, sets, attempts, complexes] = await Promise.all([
+    const [sessions, sets, attempts, complexes, wodResults, workouts] = await Promise.all([
       db.sessions.toArray(), db.setEntries.toArray(), db.attempts.toArray(), db.complexes.toArray(),
+      db.wodResults.toArray(), db.workouts.toArray(),
     ])
-    return { sessions: sessions.filter((s) => !s.deletedAt && s.endedAt), sets, attempts, complexes }
+    return { sessions: sessions.filter((s) => !s.deletedAt && s.endedAt), sets, attempts, complexes, wodResults: wodResults.filter((r) => !r.deletedAt), workouts }
   }, [])
 
   return useMemo(() => {
@@ -25,6 +26,9 @@ export function useTrainingData() {
       .filter((s) => s.sessionRpe !== null && !s.durationUnknown)
       .map((s) => ({ date: localDate(s.startedAt), sessionRpe: s.sessionRpe!, durationMin: durationMinutes(s.startedAt, s.endedAt!) ?? 0 }))
     const sessions: Session[] = [...data.sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt))
-    return { sessions, volumeEntries, loadSessions, sets: data.sets.filter((s) => !s.deletedAt), attempts: data.attempts, complexMap }
+    const workoutTitle = new Map(data.workouts.map((w) => [w.id, w.title]))
+    const wodTitlesBySession = new Map<string, string[]>()
+    for (const r of data.wodResults) wodTitlesBySession.set(r.sessionId, [...(wodTitlesBySession.get(r.sessionId) ?? []), workoutTitle.get(r.workoutId) ?? 'WOD'])
+    return { sessions, volumeEntries, loadSessions, sets: data.sets.filter((s) => !s.deletedAt), attempts: data.attempts, complexMap, wodTitlesBySession }
   }, [data])
 }

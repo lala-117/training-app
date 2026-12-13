@@ -27,3 +27,10 @@ describe('serie → volume', () => {
     expect(totalVolume(entries)).toEqual({ volumeKg: 60, lifts: 1 })
   })
 })
+
+describe('attrezzi', () => {
+  it('con 2 manubri il carico conta doppio', () => {
+    const entries = toVolumeEntries([set('d', { exerciseId: 'lunge', kg: 20, reps: 10, implement: 'dumbbell', implementCount: 2 })], [], new Map(), () => '2026-12-07')
+    expect(totalVolume(entries)).toEqual({ volumeKg: 400, lifts: 10 })
+  })
+})

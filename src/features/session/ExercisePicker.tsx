@@ -17,7 +17,7 @@ const CATEGORY_ORDER: ExerciseCategory[] = ['olympic', 'pull', 'squat', 'press',
 
 const ALIAS_INDEX = new Map(SEED_EXERCISES.map((s) => [exerciseSlug(s.name), (s.aliases ?? []).map(nameKey).join(' ')]))
 
-function matches(e: Exercise, q: string) {
+export function exerciseMatches(e: Exercise, q: string) {
   const k = nameKey(q)
   return !k || nameKey(e.name).includes(k) || (ALIAS_INDEX.get(e.id) ?? '').includes(k)
 }
@@ -46,7 +46,7 @@ export function ExercisePicker({
   const [building, setBuilding] = useState(false)
 
   const byCategory = useMemo(() => {
-    const filtered = exercises.filter((e) => matches(e, q)).sort((a, b) => a.name.localeCompare(b.name))
+    const filtered = exercises.filter((e) => exerciseMatches(e, q)).sort((a, b) => a.name.localeCompare(b.name))
     return CATEGORY_ORDER.map((c) => [c, filtered.filter((e) => e.category === c)] as const).filter(([, l]) => l.length)
   }, [exercises, q])
 
@@ -71,7 +71,7 @@ export function ExercisePicker({
     .filter(Boolean) as (Exercise | Complex)[]
 
   return (
-    <Sheet open={open} onClose={onClose} title={building ? 'Nuovo complesso' : title}>
+    <Sheet open={open} onClose={onClose} title={building ? 'Nuovo complex' : title}>
       {building ? (
         <ComplexBuilder
           exercises={exercises}
@@ -102,12 +102,12 @@ export function ExercisePicker({
 
           {allowComplex && !q && (
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">Complessi</h3>
+              <h3 className="mb-2 text-xs font-semibold uppercase text-zinc-400">Complex</h3>
               <div className="flex flex-wrap gap-2">
                 {complexes.map((c) => (
                   <Chip key={c.id} onClick={() => pick({ kind: 'complex', id: c.id })}>{c.name}</Chip>
                 ))}
-                <Chip onClick={() => setBuilding(true)}>+ Nuovo complesso</Chip>
+                <Chip onClick={() => setBuilding(true)}>+ Nuovo complex</Chip>
               </div>
             </div>
           )}
@@ -146,7 +146,7 @@ function ComplexBuilder({
   const exById = new Map(exercises.map((e) => [e.id, e]))
   const ref = reference ?? parts.find((p) => exById.get(p.exerciseId)?.isOlympic)?.exerciseId ?? parts[0]?.exerciseId ?? null
   const filtered = exercises
-    .filter((e) => ['olympic', 'pull', 'squat', 'press', 'hinge'].includes(e.category) && matches(e, q))
+    .filter((e) => ['olympic', 'pull', 'squat', 'press', 'hinge'].includes(e.category) && exerciseMatches(e, q))
     .sort((a, b) => a.name.localeCompare(b.name))
 
   async function save() {
@@ -162,7 +162,7 @@ function ComplexBuilder({
       <p className="text-sm text-zinc-400">Aggiungi gli esercizi nell'ordine in cui li esegui.</p>
       <ol className="space-y-2">
         {parts.map((p, i) => (
-          <li key={i} className="flex items-center justify-between gap-2 rounded-xl bg-zinc-800 p-2">
+          <li key={i} className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 p-2">
             <span className="flex-1">{exById.get(p.exerciseId)?.name}</span>
             <Stepper label="Ripetizioni" min={1} max={10} value={p.reps}
               onChange={(v) => setParts(parts.map((x, j) => (j === i ? { ...x, reps: v } : x)))} />
@@ -181,7 +181,7 @@ function ComplexBuilder({
         </div>
       )}
       <div className="space-y-2">
-          <TextInput placeholder="Cerca esercizio" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca esercizio del complesso" />
+          <TextInput placeholder="Cerca esercizio" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca esercizio del complex" />
           <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto">
             {filtered.map((e) => (
               <Chip key={e.id} onClick={() => { setParts([...parts, { exerciseId: e.id, reps: 1 }]); setQ('') }}>{e.name}</Chip>
@@ -190,7 +190,7 @@ function ComplexBuilder({
         </div>
       <div className="flex gap-2 pt-2">
         <Button variant="ghost" className="flex-1" onClick={onCancel}>Annulla</Button>
-        <Button variant="primary" className="flex-1" disabled={parts.length < 2} onClick={save}>Crea complesso</Button>
+        <Button variant="primary" className="flex-1" disabled={parts.length < 2} onClick={save}>Crea complex</Button>
       </div>
     </div>
   )
