@@ -74,6 +74,8 @@ Tutte le sezioni sono facoltative tranne `format` e `version`.
       "type": "weightlifting",   // weightlifting | crossfit | other (se manca viene dedotto)
       "sessionRpe": 7,           // 0-10
       "notes": "testo libero",
+      "didWod": true,            // facoltativo: quel giorno hai woddato
+      "wodNote": "AMRAP 12' wall ball e burpee", // facoltativo, max 2000 caratteri
       "tags": ["dormito male", "spalla"],
 
       "lifts": [
@@ -235,7 +237,7 @@ Campi ammessi per ogni elemento (nessun altro):
 - maxes: exercise, kg, reps, date, confidence, source, note
 - bodyWeights: date, kg
 - goals: kind (kg | time | reps), exercise, label, target (kg, secondi o ripetizioni), deadline, achievedAt
-- sessions: date, start, durationMin, type (weightlifting | crossfit | other), sessionRpe (0-10), notes, tags, lifts, wod
+- sessions: date, start, durationMin, type (weightlifting | crossfit | other), sessionRpe (0-10), notes, tags, didWod (true se quel giorno hai woddato), wodNote (max 2000 caratteri), lifts, wod
 - lifts: exercise oppure complex [{exercise, reps}], reference, sets
 - sets: kg oppure percent, reps, sets, successfulReps, rpe, kgMore (0 | 2 | 5 | 10), restSec, peakVelocity,
   implement (barbell | dumbbell | kettlebell), implementCount (1 | 2)

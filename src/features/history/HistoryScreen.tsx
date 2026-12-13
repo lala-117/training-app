@@ -59,6 +59,12 @@ export function HistoryScreen({ onOpenSession }: { onOpenSession: (id: string) =
                 ].filter(Boolean).join(' · ')}
               </div>
               {exercises.length > 0 && <div className="text-sm text-zinc-400">{exercises.join(', ')}</div>}
+              {s.didWod && (
+                <div className="text-sm text-zinc-300">
+                  <span className="mr-1 rounded-full bg-accent-600 px-2 py-0.5 text-xs text-white">WOD</span>
+                  {s.wodNote && <span className="text-zinc-400">{s.wodNote}</span>}
+                </div>
+              )}
               {(s.tags.length > 0 || s.notes) && (
                 <div className="text-sm text-zinc-400">
                   {s.tags.map((t) => <span key={t} className="mr-1 rounded-full bg-zinc-700 px-2 py-0.5 text-xs text-zinc-200">{t}</span>)}

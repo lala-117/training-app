@@ -160,6 +160,8 @@ export const sessionSchema = z.strictObject({
   tags: z.array(z.string().trim().min(1).max(40)).max(LIMITS.tagsPerSession).optional(),
   lifts: z.array(liftSchema).max(LIMITS.liftsPerSession).optional(),
   wod: wodSchema.optional(),
+  didWod: z.boolean().optional(), // "WOD": quel giorno ha fatto anche un WOD (senza dettagli strutturati)
+  wodNote: z.string().max(2000).optional(), // cosa ha fatto nel WOD, testo libero
 })
 
 export const skillSchema = z.strictObject({

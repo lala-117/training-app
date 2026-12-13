@@ -121,6 +121,21 @@ const ITEMS: { title: string; body: ReactNode }[] = [
     ),
   },
   {
+    title: 'Alzate per fascia di carico',
+    body: (
+      <>
+        <p>Conta le alzate col bilanciere per fascia di % del massimale (70–75%, 75–80%, 80–85%…), riuscite e fallite, e come cambiano mese per mese.</p>
+        <ul>
+          <li>Ogni ripetizione è un'alzata; nei complex conta ogni movimento.</li>
+          <li>La % usa il massimale valido <b>in quel giorno</b>, non quello di oggi.</li>
+          <li>Per le varianti (power, squat, hang… snatch) la % è sul massimale di snatch; lo stesso per clean e jerk.</li>
+          <li>Il pulsante <b>Snatch</b> somma tutte le varianti; sotto puoi sceglierne una sola.</li>
+          <li>Le linee tratteggiate segnano i mesi in cui è cambiato il massimale: da lì le stesse % corrispondono a kg diversi.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
     title: 'sRPE e carico della seduta',
     body: (
       <>

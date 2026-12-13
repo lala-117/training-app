@@ -171,6 +171,7 @@ export async function buildExport(database: TrainingDb = db): Promise<ImportFile
       return omitEmpty({
         id: s.id, date: localDate(s.startedAt), start: localTime(s.startedAt), durationMin: minutes, type: s.type,
         sessionRpe: s.sessionRpe ?? undefined, notes: s.notes, tags: s.tags, lifts, wod,
+        didWod: s.didWod || undefined, wodNote: s.wodNote,
       })
     }),
     skills: live(skillProgress).map((p) => omitEmpty({ ...stepNames(p.stepId), unlockedAt: p.unlockedAt, note: p.note })),

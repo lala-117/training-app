@@ -198,6 +198,8 @@ export async function planImport(file: ImportFile, ctx: PlanContext): Promise<Im
       ...base(sessionId, at), workoutId: null, type, startedAt, endedAt,
       sessionRpe: s.sessionRpe ?? null, notes: s.notes ?? '', tags: s.tags ?? [],
       ...(s.durationMin === undefined ? { durationUnknown: true } : {}),
+      ...(s.didWod || s.wod || s.wodNote ? { didWod: true } : {}),
+      ...(s.wodNote?.trim() ? { wodNote: s.wodNote.trim() } : {}),
     }
 
     let order = 0

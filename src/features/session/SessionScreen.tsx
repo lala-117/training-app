@@ -2,15 +2,15 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { db } from '../../db/db'
 import { useComplexes, useExerciseMap, useReferenceMaxes, useSettings } from '../../db/hooks'
-import type { Complex, Exercise, KgMore, SetEntry } from '../../db/types'
+import type { Complex, Exercise, KgMore, Session, SetEntry } from '../../db/types'
+import { nowIso } from '../../db/repo'
 import { KG_MORE_OPTIONS } from '../../domain/e1rm'
 import type { CurrentMax } from '../../domain/maxes'
 import { kgFromPercent, percentFromKg } from '../../domain/percent'
 import { formatKg } from '../../lib/dates'
-import { Button, Chip, Label, NumberInput, Stepper } from '../../ui/components'
+import { Button, Chip, Label, NumberInput, Stepper, TextArea } from '../../ui/components'
 import { ExerciseHistorySheet } from '../history/ExerciseHistory'
 import { TimerButton } from '../timer/TimerScreen'
-import { WodBuilder } from '../wod/WodBuilder'
 import { WodCard } from '../wod/WodCard'
 import { addSet, deleteSet, restoreSet, swapSets, type NewSet } from './actions'
 import { ExercisePicker, type Pick } from './ExercisePicker'
@@ -56,7 +56,6 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
   const [pending, setPending] = useState<string | null>(null)
   const [active, setActive] = useState<number | null>(null) // null = ultimo blocco
   const [picking, setPicking] = useState(false)
-  const [building, setBuilding] = useState(false)
   const wods = useLiveQuery(
     async () => (await db.wodResults.where('sessionId').equals(sessionId).toArray()).filter((r) => !r.deletedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     [sessionId],
@@ -90,7 +89,6 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
 
   if (!session) return null
   const isEditing = Boolean(session.endedAt)
-  const hasWod = session.type !== 'weightlifting'
 
   async function onDelete(set: SetEntry) {
     await deleteSet(set.id)
@@ -112,7 +110,7 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
       <main className="flex-1 space-y-3 overflow-y-auto px-4 pb-24 pt-3">
         {blocks.length === 0 && wods.length === 0 && (
           <p className="py-6 text-center text-sm text-zinc-400">
-            {hasWod ? 'Aggiungi il primo lavoro: scegli il tipo (AMRAP, For Time, EMOM, serie…) e poi gli esercizi.' : 'Aggiungi il primo esercizio per iniziare.'}
+            Aggiungi il primo esercizio per iniziare.
           </p>
         )}
         {blocks.map((b, i) => (
@@ -131,11 +129,9 @@ export function SessionScreen({ sessionId, onClose }: { sessionId: string; onClo
           />
         ))}
         {wods.map((r) => <WodCard key={r.id} result={r} />)}
-        {hasWod
-          ? <Button className="w-full" onClick={() => setBuilding(true)}>+ Aggiungi</Button>
-          : <Button className="w-full" onClick={() => setPicking(true)}>+ Esercizio</Button>}
+        <Button className="w-full" onClick={() => setPicking(true)}>+ Esercizio</Button>
+        <WodNote session={session} />
       </main>
-      {hasWod && <WodBuilder sessionId={sessionId} open={building} onClose={() => setBuilding(false)} onStrength={() => setPicking(true)} />}
 
       {undo && (
         <div role="status" className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 px-4">
@@ -461,5 +457,26 @@ function SetEditor({ sessionId, pick, isOlympic, max, lastInBlock }: {
         </div>
       )}
     </div>
+  )
+}
+
+/** "WOD": segna che nella seduta c'è stato anche un WOD, con una nota libera su cosa si è fatto. */
+function WodNote({ session }: { session: Session }) {
+  const [text, setText] = useState(session.wodNote ?? '')
+  const on = Boolean(session.didWod)
+  const save = (changes: Partial<Session>) => db.sessions.update(session.id, { ...changes, updatedAt: nowIso() })
+  return (
+    <section className="space-y-2 rounded-2xl bg-zinc-900/60 p-3">
+      <Chip selected={on} onClick={() => save({ didWod: !on })} className="w-full">WOD</Chip>
+      {on && (
+        <TextArea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => text !== (session.wodNote ?? '') && save({ wodNote: text.trim() })}
+          placeholder="Cosa hai fatto (facoltativo), es. AMRAP 12′: 10 burpee, 15 cal row…"
+          aria-label="Cosa hai fatto nel WOD"
+        />
+      )}
+    </section>
   )
 }

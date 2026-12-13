@@ -37,10 +37,7 @@ export function TodayScreen({ onOpenSession, onGoProfile }: { onOpenSession: (id
         <Card className="space-y-3">
           <div className="font-semibold">Nuova seduta</div>
           <Button variant="primary" className="w-full text-lg" onClick={() => start('weightlifting')}>Weightlifting</Button>
-          <div className="flex gap-2">
-            <Button className="flex-1" onClick={() => start('crossfit')}>CrossFit</Button>
-            <Button className="flex-1" onClick={() => start('other')}>Altro</Button>
-          </div>
+          <Button className="w-full" onClick={() => start('other')}>Altro</Button>
         </Card>
       )}
 

@@ -147,6 +147,8 @@ export interface Session extends Base {
   endedAt: string | null // null = seduta in corso
   durationUnknown?: boolean // seduta importata senza durata: esclusa dal carico interno
   sessionRpe: number | null // 0-10, chiesto alla fine
+  didWod?: boolean // "WOD": nella seduta c'è stato anche un WOD
+  wodNote?: string // cosa si è fatto nel WOD (testo libero)
   notes: string
   tags: string[]
 }

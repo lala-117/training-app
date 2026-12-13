@@ -107,6 +107,29 @@ export const MAX_FALLBACK: Record<string, string> = {
   'squat-clean': 'clean',
 }
 
+/**
+ * Famiglie di alzate olimpiche: varianti separate (power, squat, hang, block…) che si possono
+ * anche guardare insieme ("Snatch (tutti)"). Nelle statistiche per fasce la % di ogni variante
+ * si calcola sul massimale del "genitore" (snatch / clean / jerk), come nei programmi di pesistica.
+ */
+export interface LiftFamily { id: string; name: string; parent: string; members: string[] }
+
+export const LIFT_FAMILIES: readonly LiftFamily[] = [
+  { id: 'family:snatch', name: 'Snatch (tutti)', parent: 'snatch', members: ['snatch', 'squat-snatch', 'power-snatch', 'hang-snatch', 'hang-power-snatch', 'block-snatch'] },
+  { id: 'family:clean', name: 'Clean (tutti)', parent: 'clean', members: ['clean', 'squat-clean', 'power-clean', 'hang-clean', 'hang-power-clean', 'block-clean'] },
+  { id: 'family:jerk', name: 'Jerk (tutti)', parent: 'jerk', members: ['jerk', 'split-jerk', 'power-jerk', 'push-jerk', 'squat-jerk'] },
+]
+
+/** Esercizi compresi in una scelta: la famiglia intera oppure il solo esercizio. */
+export function membersOf(id: string): string[] {
+  return LIFT_FAMILIES.find((f) => f.id === id)?.members ?? [id]
+}
+
+/** Esercizio sul cui massimale si calcola la % per le statistiche (genitore della famiglia, altrimenti sé stesso). */
+export function percentBaseOf(exerciseId: string): string {
+  return LIFT_FAMILIES.find((f) => f.members.includes(exerciseId))?.parent ?? exerciseId
+}
+
 /** Slug stabile dal nome: "clean & jerk" → "clean-and-jerk". */
 export function exerciseSlug(name: string): string {
   return name

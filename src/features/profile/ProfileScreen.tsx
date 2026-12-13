@@ -333,7 +333,7 @@ function SettingsSection() {
             ))}
           </div>
           <p className="mt-1 text-xs text-zinc-400">
-            Serve solo per proporre i carichi RX dei benchmark CrossFit (es. Fran 29 o 43 kg). Se non lo indichi, li vedi entrambi.
+            Facoltativo, resta solo su questo telefono.
           </p>
         </div>
         <div>

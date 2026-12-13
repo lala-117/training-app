@@ -124,3 +124,19 @@ Anche Benchmark e WOD già fatti. Pulsante "▶ Timer" sul WOD con il timer già
 Compilare un campo per ogni esercizio era scomodo: ora gli esercizi si scrivono in un unico
 campo di testo, una riga per esercizio (o separati da virgola), e l'app mostra cosa ha
 riconosciuto (✓ esercizio noto, + esercizio nuovo che verrà creato).
+
+## 2026-12-13
+
+### 13. CrossFit sostituito da "WOD" ✅
+Tolti il pulsante CrossFit e il costruttore WOD. Nella seduta il pulsante **WOD** segna che hai
+woddato e apre una nota libera; nello Storico compare il badge "WOD" con la nota.
+
+### 14. Alzate per fascia di carico ✅
+Grafici → riuscite e fallite per fascia (es. snatch all'80–85 %) nel periodo scelto, con tabella,
+e andamento mese per mese della fascia scelta. Linee tratteggiate nei mesi in cui cambia il massimale.
+
+### 15. Snatch generico e varianti ✅
+Il pulsante **snatch** comprende tutte le varianti (power, squat, hang, block…); la riga
+"Variante" permette di specializzare. Stessa cosa per clean e jerk.
+
+### 16. Massimale a gradini nel grafico e1RM ✅
