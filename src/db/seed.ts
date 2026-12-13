@@ -122,8 +122,14 @@ export const LIFT_FAMILIES: readonly LiftFamily[] = [
 
 /** Esercizi compresi in una scelta: la famiglia intera oppure il solo esercizio. */
 export function membersOf(id: string): string[] {
-  return LIFT_FAMILIES.find((f) => f.id === id)?.members ?? [id]
+  const fam = LIFT_FAMILIES.find((f) => f.id === id)
+  if (fam) return fam.members
+  const plain = Object.entries(PLAIN_AS_VARIANT).find(([, v]) => v === id)?.[0]
+  return plain ? [id, plain] : [id]
 }
+
+/** Nelle statistiche lo snatch / clean "semplice" conta come squat snatch / squat clean. */
+export const PLAIN_AS_VARIANT: Readonly<Record<string, string>> = { snatch: 'squat-snatch', clean: 'squat-clean' }
 
 /** Esercizio sul cui massimale si calcola la % per le statistiche (genitore della famiglia, altrimenti sé stesso). */
 export function percentBaseOf(exerciseId: string): string {

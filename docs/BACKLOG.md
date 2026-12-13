@@ -146,3 +146,7 @@ I grafici per fascia mostrano di default le riuscite in percentuale sui tentativ
 quanti tentativi); "Numero di alzate" torna ai conteggi. Il tooltip dice "3 su 4 (75%)".
 
 ### 18. Varianti: niente "snatch" ripetuto, squat snatch sempre presente ✅
+
+### 19. Snatch semplice = squat snatch ✅
+Nei grafici le serie registrate come "snatch" (o "clean") contano come squat snatch (squat clean),
+anche per e1RM e massimali della variante. Il jerk senza variante resta "non specificata".

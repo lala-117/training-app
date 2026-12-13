@@ -71,7 +71,7 @@ const ITEMS: { title: string; body: ReactNode }[] = [
     title: 'Snatch e squat snatch',
     body: (
       <>
-        <p><b>Snatch</b> / <b>Clean</b>: ricezione libera (power o squat, come viene).</p>
+        <p><b>Snatch</b> / <b>Clean</b> senza altro: nei grafici contano come <b>squat snatch</b> / <b>squat clean</b>.</p>
         <p><b>Squat snatch</b> / <b>Squat clean</b>: ricezione in squat completo.</p>
         <p>Power e hang sono esercizi separati.</p>
       </>

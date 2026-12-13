@@ -12,6 +12,9 @@ describe('famiglie', () => {
   it('snatch generico comprende le varianti; % sul genitore', () => {
     expect(membersOf('family:snatch')).toContain('power-snatch')
     expect(membersOf('back-squat')).toEqual(['back-squat'])
+    expect(membersOf('squat-snatch')).toEqual(['squat-snatch', 'snatch'])
+    expect(membersOf('squat-clean')).toEqual(['squat-clean', 'clean'])
+    expect(membersOf('jerk')).toEqual(['jerk'])
     expect(percentBaseOf('hang-power-snatch')).toBe('snatch')
     expect(percentBaseOf('back-squat')).toBe('back-squat')
   })

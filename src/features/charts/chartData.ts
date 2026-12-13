@@ -95,13 +95,14 @@ export interface E1rmPoint {
 
 export function e1rmSeries(
   sets: readonly E1rmSet[],
-  exerciseId: string,
+  exerciseId: string | readonly string[],
   method: E1rmMethod,
   dateOf: (sessionId: string) => string | undefined,
 ): E1rmPoint[] {
   const best = new Map<string, E1rmPoint>()
+  const ids = new Set(typeof exerciseId === 'string' ? [exerciseId] : exerciseId)
   for (const s of sets) {
-    if (s.exerciseId !== exerciseId || (s.implement && s.implement !== 'barbell') || s.ok < s.reps) continue
+    if (!ids.has(s.exerciseId ?? '') || (s.implement && s.implement !== 'barbell') || s.ok < s.reps) continue
     const date = dateOf(s.sessionId)
     if (!date) continue
     const value = s.kgMore !== undefined

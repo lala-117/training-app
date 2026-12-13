@@ -4,7 +4,7 @@ import { useTrainingData } from '../../db/useTrainingData'
 import { acuteChronic } from '../../domain/load'
 import { approxToDate, localDate } from '../../lib/dates'
 import { successfulRepsBySet } from '../session/summary'
-import { LIFT_FAMILIES, membersOf, percentBaseOf } from '../../db/seed'
+import { LIFT_FAMILIES, membersOf, PLAIN_AS_VARIANT, percentBaseOf } from '../../db/seed'
 import { lastMonths, liftsFromSets, withPercent, ZONES, zoneSummary, zoneTimeline } from './intensity'
 import { escapeHtml } from '../../lib/escape'
 import { Card, Chip, Empty, Label, SectionTitle } from '../../ui/components'
@@ -100,29 +100,31 @@ export function ChartsScreen() {
 
   const top = chosen && options.some((o) => o.id === chosen) ? chosen : options[0]?.id ?? null
   const family = LIFT_FAMILIES.find((f) => f.id === top)
-  // Varianti sempre tutte visibili (squat, power, hang…). Lo snatch "generico" (ricezione non
-  // indicata) non si ripete: compare come "non specificata" solo se ha dati.
+  // Varianti sempre tutte visibili (squat, power, hang…). Lo snatch / clean semplice conta come
+  // squat snatch / squat clean; il jerk senza variante compare come "non specificata" solo se ha dati.
   const variants = family
-    ? family.members.filter((m) => exMap.has(m) && (m !== family.parent || withData.has(m)))
+    ? family.members.filter((m) => exMap.has(m) && (m !== family.parent || (!PLAIN_AS_VARIANT[m] && withData.has(m))))
       .sort((x, y) => Number(x === family.parent) - Number(y === family.parent))
     : []
   const selection = family && variant && variants.includes(variant) ? variant : top
   const members = selection ? membersOf(selection) : []
   // e1RM: un solo esercizio (per la famiglia intera si usa il genitore, es. snatch)
   const selected = family && selection === family.id ? family.parent : selection
+  // e1RM e massimali della variante: anche lo snatch semplice per squat snatch
+  const e1rmIds = useMemo(() => (selected ? (family && selection !== family.id ? membersOf(selected) : [selected]) : []), [selected, family, selection])
 
   const e1rm = useMemo(() => {
     if (!data || !selected) return []
     return e1rmSeries(
       data.sets.map((s) => ({ ...s, ok: okBySet.get(s.id)?.ok ?? s.reps })),
-      selected, settings.e1rmMethod, dateOf,
+      e1rmIds, settings.e1rmMethod, dateOf,
     )
-  }, [data, selected, settings.e1rmMethod, okBySet, dateOf])
+  }, [data, selected, e1rmIds, settings.e1rmMethod, okBySet, dateOf])
   const realMaxes = useMemo(
-    () => maxes.filter((m) => m.exerciseId === selected && m.reps === 1 && m.kg > 0)
+    () => maxes.filter((m) => e1rmIds.includes(m.exerciseId) && m.reps === 1 && m.kg > 0)
       .map((m) => ({ date: approxToDate(m.date), kg: m.kg }))
       .sort((a, b) => a.date.localeCompare(b.date)),
-    [maxes, selected],
+    [maxes, e1rmIds],
   )
   const allLifts = useMemo(
     () => (data ? withPercent(liftsFromSets(data.sets, data.attempts, data.complexMap, dateOf), maxes) : { lifts: [], withoutMax: 0 }),
